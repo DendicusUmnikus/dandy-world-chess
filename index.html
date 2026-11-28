@@ -37,6 +37,10 @@
       font-family: 'Fredoka', 'Rubik', sans-serif;
     }
 
+    .training-piece-highlight { outline: 4px solid #facc15 !important; outline-offset: -4px; box-shadow: inset 0 0 0 999px rgba(250,204,21,.18); }
+    .training-target-highlight { outline: 4px dashed #38bdf8 !important; outline-offset: -5px; background-color: rgba(56,189,248,.25) !important; animation: trainingPulse 1s ease-in-out infinite alternate; }
+    @keyframes trainingPulse { from { box-shadow: inset 0 0 0 0 rgba(56,189,248,.12); } to { box-shadow: inset 0 0 0 999px rgba(56,189,248,.16); } }
+
     /* Полоса предупреждения в стиле прикрепленного фото двери лифта */
     .hazard-strip {
       background: repeating-linear-gradient(
@@ -570,7 +574,7 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 class="font-display text-lg font-bold text-rose-300">Прилавок Твистедов</h3>
-            <p class="text-xs text-rose-100/70">Мифы мира Денди — пока бесплатно</p>
+            <p class="text-xs text-rose-100/70">Четыре тёмные фигуры — каждая за Ихор</p>
           </div>
           <div class="flex gap-2">
             <button id="btn-twisted-inventory" type="button" class="dandy-btn rounded-xl bg-rose-500/25 border border-rose-300/50 px-3 py-2 text-xs font-bold text-rose-100">Инвентарь</button>
@@ -579,16 +583,10 @@
         </div>
         <div id="twisted-shop-panel" class="hidden mt-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3">
-              <div class="w-16 h-16 shrink-0"></div>
-              <div class="min-w-0"><b class="text-sm text-white">Потерянная Тиша</b><p class="text-[11px] text-rose-100/70">Заменяет слона • 2 клетки по прямой</p><span class="text-xs text-emerald-300 font-bold">Бесплатно</span></div>
-              <button data-twisted-buy="lostTisha" class="ml-auto rounded-lg bg-emerald-600/30 border border-emerald-300/40 px-2 py-1 text-xs text-emerald-100">Добавить</button>
-            </div>
-            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3">
-              <div class="w-16 h-16 shrink-0"></div>
-              <div class="min-w-0"><b class="text-sm text-white">Безликий Шримпо</b><p class="text-[11px] text-rose-100/70">Заменяет две пешки • шаг вокруг, кроме назад</p><span class="text-xs text-emerald-300 font-bold">Бесплатно</span></div>
-              <button data-twisted-buy="facelessShrimpo" class="ml-auto rounded-lg bg-emerald-600/30 border border-emerald-300/40 px-2 py-1 text-xs text-emerald-100">Добавить</button>
-            </div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Безликий Шримпо</b><p class="text-[11px] text-rose-100/70">Заменяет пешки c7 и g7 • шаг вокруг, кроме назад</p><span class="text-xs text-amber-300 font-bold">15 Ихора</span></div><button data-twisted-buy="facelessShrimpo" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Потерянная Тиша</b><p class="text-[11px] text-rose-100/70">Заменяет слона f8 • ровно 2 клетки по прямой</p><span class="text-xs text-amber-300 font-bold">20 Ихора</span></div><button data-twisted-buy="lostTisha" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Длинная Шелли</b><p class="text-[11px] text-rose-100/70">Заменяет обе ладьи • вертикальный проход и прыжки</p><span class="text-xs text-amber-300 font-bold">25 Ихора</span></div><button data-twisted-buy="longShelly" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Твистед Пеббл</b><p class="text-[11px] text-rose-100/70">Заменяет одну ладью • как ладья и прыжки на 16 клеток вокруг</p><span class="text-xs text-amber-300 font-bold">30 Ихора</span></div><button data-twisted-buy="twistedPebble" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
           </div>
         </div>
       </div>
@@ -923,6 +921,13 @@
         </div>
       </div>
 
+      <div id="training-controls" class="hidden w-full max-w-[560px] rounded-xl border border-sky-400/40 bg-sky-950/60 p-3 text-sm text-sky-100">
+        <div id="training-instruction" class="font-semibold mb-2">Тренировка дебюта</div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-training-exit" type="button" class="dandy-btn rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-[#240e02]">← К энциклопедии</button>
+          <button id="btn-training-restart" type="button" class="dandy-btn rounded-lg bg-sky-500/25 border border-sky-300/40 px-3 py-1.5 text-xs font-bold text-sky-100">Начать позицию заново</button>
+        </div>
+      </div>
       <div id="status-banner" class="w-full max-w-[560px] h-[52px] px-4 py-1.5 rounded-xl bg-[#221810] border border-amber-400/25 text-center text-xs sm:text-sm text-amber-200 flex items-center justify-center overflow-hidden">
         Выбери фигуру, чтобы сделать ход.
       </div>
@@ -1177,14 +1182,18 @@
         boxten: 15,
         brusha: 20,
         ginger: 25,
-        lostTisha: 0,
-        facelessShrimpo: 0
+        lostTisha: 20,
+        facelessShrimpo: 15,
+        longShelly: 25,
+        twistedPebble: 30
       };
 
       const PIECE_VALUES = {
         p: 100,
         lostTisha: 330,
         facelessShrimpo: 170,
+        longShelly: 560,
+        twistedPebble: 650,
         gigi: 135,
         boxten: 130,
         n: 320,
@@ -1300,6 +1309,17 @@
         rewardGrantedThisMatch: false
       };
 
+      let trainingSession = null;
+      const TRAINING_FAVORITES_KEY = 'dandyWorldChess_debutFavorites_v1';
+      const trainingFavorites = new Set((() => {
+        try { return JSON.parse(window.localStorage.getItem(TRAINING_FAVORITES_KEY) || '[]'); }
+        catch (_) { return []; }
+      })());
+      function saveTrainingFavorites() {
+        try { window.localStorage.setItem(TRAINING_FAVORITES_KEY, JSON.stringify([...trainingFavorites])); }
+        catch (error) { console.warn('Не удалось сохранить избранное дебютов:', error); }
+      }
+
       const rosterState = {
         ichor: 0,
         winStreak: 0, // Максимум 5; за каждую победу +2 ихора
@@ -1317,8 +1337,10 @@
           gourdy: false,
           bobette: false,
           ginger: false,
-          lostTisha: true,
-          facelessShrimpo: true
+          lostTisha: false,
+          facelessShrimpo: false,
+          longShelly: false,
+          twistedPebble: false
         },
         sproutSlot: 'none',
         boxtenMode: 'none',
@@ -1328,12 +1350,12 @@
         useGigi: false,
         useGourdy: false,
         useBobette: false,
-        useLostTisha: true,
-        useFacelessShrimpo: true
+        useLostTisha: false,
+        useFacelessShrimpo: false,
+        useLongShelly: false,
+        useTwistedPebble: false
       };
 
-      rosterState.unlocked.lostTisha = true;
-      rosterState.unlocked.facelessShrimpo = true;
 
       const saveStatusEl = document.getElementById('save-status-text');
 
@@ -1412,7 +1434,7 @@
       function saveProgress() {
         try {
           const payload = {
-            saveVersion: 1,
+            saveVersion: 2,
             ichor: rosterState.ichor,
             winStreak: rosterState.winStreak,
             machinesRepaired: rosterState.machinesRepaired,
@@ -1430,7 +1452,9 @@
             useGourdy: rosterState.useGourdy,
             useBobette: rosterState.useBobette,
             useLostTisha: rosterState.useLostTisha,
-            useFacelessShrimpo: rosterState.useFacelessShrimpo
+            useFacelessShrimpo: rosterState.useFacelessShrimpo,
+            useLongShelly: rosterState.useLongShelly,
+            useTwistedPebble: rosterState.useTwistedPebble
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
           if (saveStatusEl) {
@@ -1486,7 +1510,7 @@
             throw new Error('Некорректный список открытых персонажей.');
           }
         });
-        ['lostTisha', 'facelessShrimpo'].forEach((key) => {
+        ['lostTisha', 'facelessShrimpo', 'longShelly', 'twistedPebble'].forEach((key) => {
           if (data.unlocked[key] !== undefined && typeof data.unlocked[key] !== 'boolean') throw new Error('Некорректный статус Твистедов.');
         });
 
@@ -1499,7 +1523,7 @@
         if (data.brushaSlot !== undefined && !['none', 'a1', 'h1'].includes(data.brushaSlot)) {
           throw new Error('Некорректная настройка Браши.');
         }
-        ['useGinger', 'useBessie', 'useGigi', 'useGourdy', 'useBobette'].forEach((key) => {
+        ['useGinger', 'useBessie', 'useGigi', 'useGourdy', 'useBobette', 'useLostTisha', 'useFacelessShrimpo', 'useLongShelly', 'useTwistedPebble'].forEach((key) => {
           if (data[key] !== undefined && typeof data[key] !== 'boolean') {
             throw new Error('Некорректные настройки персонажей.');
           }
@@ -1600,7 +1624,7 @@
               if (typeof parsed.dailyClaimedToday === 'boolean') rosterState.dailyClaimedToday = parsed.dailyClaimedToday;
 
               if (parsed.unlocked && typeof parsed.unlocked === 'object') {
-                ['sprout', 'boxten', 'brusha', 'bessie', 'gigi', 'gourdy', 'bobette', 'ginger', 'lostTisha', 'facelessShrimpo'].forEach((k) => {
+                ['sprout', 'boxten', 'brusha', 'bessie', 'gigi', 'gourdy', 'bobette', 'ginger', 'lostTisha', 'facelessShrimpo', 'longShelly', 'twistedPebble'].forEach((k) => {
                   if (typeof parsed.unlocked[k] === 'boolean') {
                     rosterState.unlocked[k] = parsed.unlocked[k];
                   }
@@ -1616,6 +1640,12 @@
               if (typeof parsed.useBobette === 'boolean') rosterState.useBobette = parsed.useBobette;
               if (typeof parsed.useLostTisha === 'boolean') rosterState.useLostTisha = parsed.useLostTisha;
               if (typeof parsed.useFacelessShrimpo === 'boolean') rosterState.useFacelessShrimpo = parsed.useFacelessShrimpo;
+              if (typeof parsed.useLongShelly === 'boolean') rosterState.useLongShelly = parsed.useLongShelly;
+              if (typeof parsed.useTwistedPebble === 'boolean') rosterState.useTwistedPebble = parsed.useTwistedPebble;
+              if (!Number.isFinite(parsed.saveVersion) || parsed.saveVersion < 2) {
+                rosterState.unlocked.lostTisha = false; rosterState.unlocked.facelessShrimpo = false;
+                rosterState.useLostTisha = false; rosterState.useFacelessShrimpo = false;
+              }
             }
           }
         } catch (err) {
@@ -1903,7 +1933,8 @@
           type: 'lostTisha',
           name: 'Потерянная Тиша',
           role: 'Особый Слон (Твистеды)',
-          sideLabel: 'Миф • Бесплатная фигура',
+          sideLabel: 'Магазин Твистедов • 20 Ихора',
+          shopPrice: 20,
           movesDesc: 'Ходит ровно на 2 клетки по вертикали или горизонтали. Не ходит по диагонали и не может перепрыгивать через фигуры.',
           startDesc: 'Заменяет одного из слонов Твистедов на f8.',
           startCoords: [{ r: 0, c: 5 }],
@@ -1915,11 +1946,28 @@
           type: 'facelessShrimpo',
           name: 'Безликий Шримпо',
           role: 'Особая пешка (Твистеды)',
-          sideLabel: 'Миф • Бесплатная фигура',
+          sideLabel: 'Магазин Твистедов • 15 Ихора',
+          shopPrice: 15,
           movesDesc: 'Ходит на одну клетку вокруг себя в любом направлении, кроме назад (для Твистедов — вверх по доске).',
           startDesc: 'Заменяет две пешки Твистедов на c7 и g7 (зеркальные позиции C2 и G2 со стороны Мультяшек).',
           startCoords: [{ r: 1, c: 2 }, { r: 1, c: 6 }],
           hint: 'Не оставляй его без прикрытия: он силён в ближнем бою, но не умеет отступать.'
+        },
+        {
+          id: 'b-long-shelly', color: 'b', type: 'longShelly', name: 'Длинная Шелли',
+          role: 'Особая ладья (Твистеды)', sideLabel: 'Магазин Твистедов • 25 Ихора',
+          shopPrice: 25, shopShortDesc: 'Заменяет обе ладьи. Ходит по вертикали на любое расстояние и прыгает через одну клетку влево/вправо на ту же или следующую по направлению сторону строку.',
+          movesDesc: 'Ходит по вертикали на любое число клеток, пока путь свободен. Также прыгает на 2 клетки влево или вправо, на той же горизонтали либо на одну клетку вперёд. Прыжки не блокируются промежуточными фигурами.',
+          startDesc: 'Заменяет обе ладьи Твистедов на a8 и h8.', startCoords: [{r:0,c:0},{r:0,c:7}],
+          hint: 'Используй вертикальные линии для дальнего давления, а прыжки — чтобы обходить плотные построения.'
+        },
+        {
+          id: 'b-twisted-pebble', color: 'b', type: 'twistedPebble', name: 'Твистед Пеббл',
+          role: 'Особая ладья (Твистеды)', sideLabel: 'Магазин Твистедов • 30 Ихора',
+          shopPrice: 30, shopShortDesc: 'Ходит как ладья и прыгает на 16 клеток внешнего кольца вокруг себя.',
+          movesDesc: 'Ходит по вертикалям и горизонталям на любое расстояние, а также может прыгнуть на любую из 16 клеток внешнего кольца вокруг себя (периметр 5×5, на расстоянии двух клеток).',
+          startDesc: 'Заменяет правую ладью Твистедов на h8. Левая ладья на a8 остаётся обычной. При включении Длинной Шелли она занимает обе ладьи, поэтому фигуры взаимоисключающие.',
+          startCoords: [{r:0,c:7}], hint: 'Пеббл сочетает дальние прямые атаки с неожиданными прыжками на два поля.'
         },
       ];
 
@@ -2414,12 +2462,12 @@
         if (!grid) return;
         grid.innerHTML = '';
 
-        const shopKeys = ['sprout', 'bobette', 'gigi', 'gourdy', 'bessie', 'boxten', 'brusha', 'ginger', 'lostTisha', 'facelessShrimpo'];
+        const shopKeys = ['sprout', 'bobette', 'gigi', 'gourdy', 'bessie', 'boxten', 'brusha', 'ginger'];
         shopKeys.forEach((key) => {
           const item = FIGURE_CATALOG.find((f) => f.type === key);
           if (!item) return;
           const owned = rosterState.unlocked[key];
-          const price = TUNE_PRICES[key] || 0;
+          const price = TUNE_PRICES[key] ?? 0;
           const canAfford = rosterState.ichor >= price;
 
           const card = document.createElement('div');
@@ -2473,6 +2521,8 @@
               if (key === 'bobette') rosterState.useBobette = true;
               if (key === 'lostTisha') rosterState.useLostTisha = true;
               if (key === 'facelessShrimpo') rosterState.useFacelessShrimpo = true;
+              if (key === 'longShelly') { rosterState.useLongShelly = true; rosterState.useTwistedPebble = false; }
+              if (key === 'twistedPebble') { rosterState.useTwistedPebble = true; rosterState.useLongShelly = false; }
 
               saveProgress();
               SoundFX.buy();
@@ -2494,8 +2544,15 @@
       }
 
       function getEffectiveStartCoords(item) {
-        if (item.type === 'lostTisha') return rosterState.useLostTisha ? [{ r: 0, c: 5 }] : [];
-        if (item.type === 'facelessShrimpo') return rosterState.useFacelessShrimpo ? [{ r: 1, c: 2 }, { r: 1, c: 6 }] : [];
+        if (item.type === 'lostTisha') return rosterState.unlocked.lostTisha && rosterState.useLostTisha ? [{ r: 0, c: 5 }] : [];
+        if (item.type === 'facelessShrimpo') return rosterState.unlocked.facelessShrimpo && rosterState.useFacelessShrimpo ? [{ r: 1, c: 2 }, { r: 1, c: 6 }] : [];
+        if (item.type === 'longShelly') return rosterState.unlocked.longShelly && rosterState.useLongShelly ? [{ r: 0, c: 0 }, { r: 0, c: 7 }] : [];
+        if (item.type === 'twistedPebble') return rosterState.unlocked.twistedPebble && rosterState.useTwistedPebble ? [{ r: 0, c: 7 }] : [];
+        if (item.type === 'r' && item.color === 'b') {
+          if (rosterState.useLongShelly) return [];
+          if (rosterState.useTwistedPebble) return [{ r: 0, c: 0 }];
+          return [{ r: 0, c: 0 }, { r: 0, c: 7 }];
+        }
         if (item.type === 'k') {
           return rosterState.useGourdy ? [] : [{ r: 7, c: 4 }];
         }
@@ -2642,20 +2699,27 @@
           equipControls.appendChild(b);
         };
 
-        if (active.type === 'lostTisha' || active.type === 'facelessShrimpo') {
-          const isTisha = active.type === 'lostTisha';
-          const enabled = isTisha ? rosterState.useLostTisha : rosterState.useFacelessShrimpo;
-          document.getElementById('inv-slot-status').textContent = isTisha
-            ? `Слот слона Твистедов (f8): сейчас ${enabled ? 'Потерянная Тиша' : 'обычный слон'}.`
-            : `Слоты c7 и g7: сейчас ${enabled ? 'два Безликих Шримпо' : 'обычные пешки'}.`;
-          makeOptionBtn(isTisha ? 'Обычный слон' : 'Обычные пешки', !enabled, () => {
-            if (isTisha) rosterState.useLostTisha = false;
-            else rosterState.useFacelessShrimpo = false;
-          });
-          makeOptionBtn(isTisha ? 'Поставить Потерянную Тишу' : 'Поставить двух Безликих Шримпо', enabled, () => {
-            if (isTisha) rosterState.useLostTisha = true;
-            else rosterState.useFacelessShrimpo = true;
-          });
+        if (active.type === 'lostTisha' || active.type === 'facelessShrimpo' || active.type === 'longShelly' || active.type === 'twistedPebble' || (active.type === 'r' && active.color === 'b')) {
+          if (active.type === 'lostTisha' || active.type === 'facelessShrimpo') {
+            if (!rosterState.unlocked[active.type]) { document.getElementById('inv-slot-status').textContent = `Сначала купи эту фигуру в магазине Твистедов за ${TUNE_PRICES[active.type]} Ихора.`; } else {
+            const isTisha = active.type === 'lostTisha';
+            const enabled = isTisha ? rosterState.useLostTisha : rosterState.useFacelessShrimpo;
+            document.getElementById('inv-slot-status').textContent = isTisha
+              ? `Слот слона Твистедов (f8): сейчас ${enabled ? 'Потерянная Тиша' : 'обычный слон'}.`
+              : `Слоты c7 и g7: сейчас ${enabled ? 'два Безликих Шримпо' : 'обычные пешки'}.`;
+            makeOptionBtn(isTisha ? 'Обычный слон' : 'Обычные пешки', !enabled, () => { if (isTisha) rosterState.useLostTisha = false; else rosterState.useFacelessShrimpo = false; });
+            makeOptionBtn(isTisha ? 'Поставить Потерянную Тишу' : 'Поставить двух Безликих Шримпо', enabled, () => { if (isTisha) rosterState.useLostTisha = true; else rosterState.useFacelessShrimpo = true; });
+            }
+          } else {
+            const shelly = active.type === 'longShelly';
+            const pebble = active.type === 'twistedPebble';
+            const enabled = shelly ? rosterState.useLongShelly : pebble ? rosterState.useTwistedPebble : (!rosterState.useLongShelly && !rosterState.useTwistedPebble);
+            document.getElementById('inv-slot-status').textContent = `Слот ладей Твистедов (a8 и h8): ${rosterState.useLongShelly ? 'Длинная Шелли занимает обе ладьи' : rosterState.useTwistedPebble ? 'Пеббл на h8 и обычная ладья на a8' : 'две обычные ладьи'}. Длинная Шелли и Пеббл взаимоисключающие.`;
+            if (!rosterState.unlocked.longShelly && !rosterState.unlocked.twistedPebble) { document.getElementById('inv-slot-status').textContent = 'Сначала купи Длинную Шелли или Твистед Пеббла в магазине Твистедов.'; }
+            makeOptionBtn('Обычные ладьи', !rosterState.useLongShelly && !rosterState.useTwistedPebble, () => { rosterState.useLongShelly = false; rosterState.useTwistedPebble = false; });
+            if (rosterState.unlocked.longShelly) makeOptionBtn('Длинная Шелли (обе ладьи)', rosterState.useLongShelly, () => { rosterState.useLongShelly = true; rosterState.useTwistedPebble = false; });
+            if (rosterState.unlocked.twistedPebble) makeOptionBtn('Пеббл (h8)', rosterState.useTwistedPebble, () => { rosterState.useTwistedPebble = true; rosterState.useLongShelly = false; });
+          }
         } else if (active.type === 'gourdy' || (active.type === 'k' && active.color === 'w')) {
           if (!rosterState.unlocked.gourdy) {
             document.getElementById('inv-slot-status').textContent =
@@ -3018,6 +3082,12 @@
           board[1][2] = { color: 'b', type: 'facelessShrimpo' };
           board[1][6] = { color: 'b', type: 'facelessShrimpo' };
         }
+        if (rosterState.unlocked.longShelly && rosterState.useLongShelly) {
+          board[0][0] = { color: 'b', type: 'longShelly' };
+          board[0][7] = { color: 'b', type: 'longShelly' };
+        } else if (rosterState.unlocked.twistedPebble && rosterState.useTwistedPebble) {
+          board[0][7] = { color: 'b', type: 'twistedPebble' };
+        }
         for (let c = 0; c < 8; c++) {
           board[6][c] = { color: 'w', type: 'p' };
           board[7][c] = { color: 'w', type: backRank[c] };
@@ -3074,6 +3144,33 @@
       function getPieceSVG(piece, extraClass = '') {
         const cls = `piece-svg ${extraClass}`.trim();
 
+        if (piece.type === 'longShelly') {
+          // Длинная Шелли: вытянутая кремовая голова-цилиндр, маленький выступ справа,
+          // тёмная верхняя деталь и тонкое почти чёрное тело с длинными ногами.
+          return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">
+            <path d="M47 43 C46 54 46 64 48 73" fill="none" stroke="#09090b" stroke-width="7" stroke-linecap="round"/>
+            <path d="M47 53 C35 58 29 69 25 82 M49 55 C59 60 66 70 72 83" fill="none" stroke="#09090b" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M47 70 C39 78 37 86 35 96 M50 70 C55 80 57 88 59 96" fill="none" stroke="#09090b" stroke-width="6" stroke-linecap="round"/>
+            <path d="M30 96 L22 98 M59 96 L67 98 M25 82 L19 88 M72 83 L79 89" fill="none" stroke="#d4d4d8" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M28 17 L34 5 L72 5 L78 18 Z" fill="#34383d" stroke="#111318" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M13 25 Q14 16 26 16 L79 16 Q84 16 88 22 L96 29 L87 43 Q83 48 75 48 L23 48 Q12 47 11 37 Z" fill="#f2d2b7" stroke="#171717" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M16 27 Q45 22 82 25" fill="none" stroke="#fff0dc" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+            <path d="M17 40 Q49 45 83 40" fill="none" stroke="#c99e86" stroke-width="2.5" stroke-linecap="round" opacity=".85"/>
+            <path d="M87 23 L96 29 L87 43" fill="#e9b99b" stroke="#171717" stroke-width="2.5" stroke-linejoin="round"/>
+            <path d="M43 49 L55 49" stroke="#d4d4d8" stroke-width="3" stroke-linecap="round"/>
+          </svg>`;
+        }
+        if (piece.type === 'twistedPebble') {
+          return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">
+            <path d="M42 60 Q30 72 28 91 M58 60 Q68 72 72 91 M34 58 Q20 66 13 83 M66 55 Q83 63 89 78" fill="none" stroke="#18181b" stroke-width="8" stroke-linecap="round"/>
+            <path d="M13 83 l-5 8 15 -2 M72 91 l-8 6 18 0 M89 78 l-2 12 9 -5" fill="#d4d4d8" stroke="#52525b" stroke-width="2"/>
+            <path d="M23 33 Q24 17 47 20 Q73 14 82 34 L77 59 Q57 73 28 59 Z" fill="#a1a1aa" stroke="#27272a" stroke-width="4"/>
+            <path d="M29 30 L18 9 L36 21 M59 23 L72 5 L77 26" fill="#e4e4e7" stroke="#71717a" stroke-width="3" stroke-linejoin="round"/>
+            <ellipse cx="39" cy="42" rx="10" ry="12" fill="#f43f5e"/><ellipse cx="65" cy="42" rx="10" ry="12" fill="#f43f5e"/><circle cx="40" cy="42" r="5" fill="#09090b"/><circle cx="65" cy="42" r="5" fill="#09090b"/><circle cx="41" cy="42" r="2" fill="#ef4444"/><circle cx="66" cy="42" r="2" fill="#ef4444"/>
+            <path d="M36 55 Q51 76 72 55 L68 69 Q50 84 34 68 Z" fill="#18181b" stroke="#71717a" stroke-width="2"/><path d="M39 59 L44 69 L49 62 L54 71 L60 61 L65 67" fill="#fafafa" stroke="#d4d4d8" stroke-width="2"/>
+            <path d="M67 22 Q83 8 78 3 Q94 1 94 18 L84 31" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round"/><path d="M77 3 L89 0 L97 15 L84 23 Z" fill="#d4d4d8" stroke="#71717a" stroke-width="3"/>
+          </svg>`;
+        }
         if (piece.type === 'lostTisha') {
           return `<svg viewBox="0 0 100 100" class="${cls}" aria-hidden="true">
             <path d="M18 45 L12 13 L35 24 L50 12 L67 25 L88 17 L80 42 Q94 53 84 78 L66 86 L34 86 L15 75 Z" fill="#09090b" stroke="#020202" stroke-width="4" stroke-linejoin="round"/>
@@ -3637,6 +3734,39 @@
           }
         }
 
+        // Особые атаки новых Твистедов: Длинная Шелли и Пеббл.
+        for (let sr = 0; sr < 8; sr++) for (let sc = 0; sc < 8; sc++) {
+          const p = board[sr][sc];
+          if (!p || p.color !== attackerColor) continue;
+          if (p.type === 'longShelly') {
+            if (targetC === sc && targetR !== sr) {
+              const step = targetR > sr ? 1 : -1;
+              let clear = true;
+              for (let rr = sr + step; rr !== targetR; rr += step) if (board[rr][sc]) { clear = false; break; }
+              if (clear) return true;
+            }
+            const forwardStep = p.color === 'w' ? -1 : 1;
+            if (Math.abs(targetC - sc) === 2 && (targetR === sr || targetR === sr + forwardStep)) return true;
+          } else if (p.type === 'lostTisha') {
+            // Тиша бьёт ровно на две клетки по прямой, если промежуточная клетка свободна.
+            const dr = targetR - sr, dc = targetC - sc;
+            if (((Math.abs(dr) === 2 && dc === 0) || (Math.abs(dc) === 2 && dr === 0)) &&
+                !board[sr + dr / 2][sc + dc / 2]) return true;
+          } else if (p.type === 'facelessShrimpo') {
+            // Шримпо атакует соседние клетки во всех направлениях, кроме шага назад.
+            const dr = targetR - sr, dc = targetC - sc;
+            const backward = p.color === 'b' ? dr === -1 : dr === 1;
+            if (Math.max(Math.abs(dr), Math.abs(dc)) === 1 && (dr !== 0 || dc !== 0) && !backward) return true;
+          } else if (p.type === 'twistedPebble') {
+            if (targetR === sr || targetC === sc) {
+              const dr = Math.sign(targetR - sr), dc = Math.sign(targetC - sc);
+              let rr = sr + dr, cc = sc + dc, clear = true;
+              while (rr !== targetR || cc !== targetC) { if (board[rr][cc]) { clear = false; break; } rr += dr; cc += dc; }
+              if (clear) return true;
+            }
+            if (Math.max(Math.abs(targetR - sr), Math.abs(targetC - sc)) === 2) return true;
+          }
+        }
         return false;
       }
 
@@ -3686,6 +3816,42 @@
                 moves.push({ r: fr, c: nc, isEnPassant: true });
               }
             }
+          }
+        } else if (piece.type === 'longShelly') {
+          // Длинная Шелли: вертикальная ладья + 4 прыжка через одну клетку по горизонтали.
+          for (const dr of [-1, 1]) {
+            let nr = r + dr;
+            while (nr >= 0 && nr < 8) {
+              const target = board[nr][c];
+              if (!target) moves.push({ r: nr, c });
+              else { if (target.color === enemy) moves.push({ r: nr, c }); break; }
+              nr += dr;
+            }
+          }
+          const forward = color === 'w' ? -1 : 1;
+          for (const dc of [-2, 2]) for (const dr of [0, forward]) {
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+            const target = board[nr][nc];
+            if (!target || target.color === enemy) moves.push({ r: nr, c: nc });
+          }
+        } else if (piece.type === 'twistedPebble') {
+          // Пеббл: ходы ладьи плюс прыжок на 16 клеток внешнего кольца радиуса 2.
+          for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < 8 && nc >= 0 && nc < 8) {
+              const target = board[nr][nc];
+              if (!target) moves.push({ r: nr, c: nc });
+              else { if (target.color === enemy) moves.push({ r: nr, c: nc }); break; }
+              nr += dr; nc += dc;
+            }
+          }
+          for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+            if (Math.max(Math.abs(dr), Math.abs(dc)) !== 2) continue;
+            const nr = r + dr, nc = c + dc;
+            if (nr < 0 || nr > 7 || nc < 0 || nc > 7) continue;
+            const target = board[nr][nc];
+            if (!target || target.color === enemy) moves.push({ r: nr, c: nc });
           }
         } else if (piece.type === 'lostTisha') {
           for (const [dr, dc] of [[-2,0],[2,0],[0,-2],[0,2]]) {
@@ -4537,6 +4703,9 @@
               (piece && piece.color === 'b' && piece.type === 'k' && bInCheck);
 
             const hasPurplePaint = state.purpleCells.some((pt) => pt.r === r && pt.c === c);
+            const trainingExpected = trainingSession && !trainingSession.complete ? trainingSession.steps[trainingSession.stepIndex] : null;
+            const isTrainingPiece = Boolean(trainingExpected && trainingExpected.from.r === r && trainingExpected.from.c === c);
+            const isTrainingTarget = Boolean(trainingExpected && trainingExpected.to.r === r && trainingExpected.to.c === c);
             const isHiddenDest =
               state.hiddenDestSquare && state.hiddenDestSquare.r === r && state.hiddenDestSquare.c === c;
 
@@ -4548,7 +4717,9 @@
               hasPurplePaint ? 'tile-purple-paint' : '',
               isSelected ? 'highlight-selected' : '',
               isLastMoveSq ? 'highlight-last-move' : '',
-              isKingInCheck ? 'highlight-check' : ''
+              isKingInCheck ? 'highlight-check' : '',
+              isTrainingPiece ? 'training-piece-highlight' : '',
+              isTrainingTarget ? 'training-target-highlight' : ''
             ]
               .filter(Boolean)
               .join(' ');
@@ -4593,7 +4764,15 @@
       function updateStatusUI() {
         const diffNames = { easy: 'Лёгкий', medium: 'Средний', hard: 'Тяжёлый' };
         modeBadgeEl.textContent =
-          state.mode === 'bot' ? `Бот (${diffNames[state.difficulty]})` : 'С другом';
+          state.mode === 'training' ? 'Тренировка' : (state.mode === 'bot' ? `Бот (${diffNames[state.difficulty]})` : 'С другом');
+
+        if (trainingSession) {
+          turnIndicatorEl.textContent = trainingSession.complete ? 'Позиция завершена' : 'Твой ход';
+          statusBannerEl.textContent = trainingSession.complete
+            ? 'Отлично! Позиция пройдена. Можно вернуться к энциклопедии или начать её заново.'
+            : (trainingSession.message || 'Найди подсвеченную фигуру и сделай указанный ход.');
+          return;
+        }
 
         if (state.gameOver) {
           turnIndicatorEl.textContent = 'Партия завершена';
@@ -4814,6 +4993,10 @@
       }
 
       function handleSquareClick(r, c) {
+        if (trainingSession) {
+          handleTrainingSquareClick(r, c);
+          return;
+        }
         if (
           state.gameOver ||
           state.isBotThinking ||
@@ -5112,26 +5295,253 @@
 
       const ENCYCLOPEDIA = {
         toons: [
-          { title: '🎄 Новогодний гамбит', tag: 'Джинджер + Бобетт', difficulty: 'Средняя', intro: 'Идея быстрого развития обеих Бобетт и активизации Джинджер. Не пытайся вывести всех любой ценой: сначала освободи им клетки и не отдавай центр бесплатно.', moves: ['1. d4 — занимаем центр пешкой.', '… d5 — типичный ответ соперника.', '2. Кc3 — выводим Бобетт с b1 на c3 (её ход конём).', '… Кf6 — соперник развивает фигуру.', '3. e4!? — предлагаем центральную пешку ради темпа.', '… dxe4 4. Бобетт c3xe4 — возвращаем пешку и активируем фигуру.', 'Дальше выводи вторую Бобетт с g1 и ищи момент для выхода Джинджер с a1/h1.'], tip: 'Джинджер ходит как ладья и на одну клетку вокруг себя; Бобетт — как конь и на одну клетку по прямым. Их сила — в контроле разных дистанций.', warning: 'Это гамбитная идея, а не форсированный выигрыш. Если соперник удержит лишнюю пешку и разменяет активные фигуры, инициатива может исчезнуть.', art: 'ginger' },
-          { title: '🎁 Карусель Бобетт', tag: 'Двойной конь', difficulty: 'Лёгкая', intro: 'План строится вокруг центрального прыжка Бобетт. Её дополнительные короткие ходы позволяют не только атаковать, но и быстро перестраиваться.', moves: ['1. d4 d5 — классическая борьба за центр.', '2. Бобетт b1–c3 — атакуем центральные клетки.', '… Кf6 — соперник развивает коня.', '3. e4!? — предлагаем пешку, чтобы вскрыть центр.', '… dxe4 4. Бобетт c3xe4 — возвращаем материал.', 'Затем развивай вторую Бобетт с g1, не забывая о безопасности короля.'], tip: 'Не ставь обе Бобетт на одну линию атаки. Их дополнительный шаг на одну клетку по прямой полезен для манёвров и защиты.', warning: 'Если соперник не берёт пешку e4, не нужно автоматически продолжать жертву — оцени центр заново.', art: 'bobette' }
+          { id: 'new-year', title: '🎄 Новогодний гамбит', tag: 'Джинджер + Бобетт', difficulty: 'Средняя', intro: 'Идея быстрого развития обеих Бобетт и активизации Джинджер. Не пытайся вывести всех любой ценой: сначала освободи им клетки и не отдавай центр бесплатно.', moves: ['1. d4 — занимаем центр пешкой.', '… d5 — типичный ответ соперника.', '2. Кc3 — выводим Бобетт с b1 на c3.', '… Кf6 — соперник развивает фигуру.', '3. e4!? — предлагаем центральную пешку ради темпа.', '… dxe4 4. Бобетт c3xe4 — возвращаем пешку и активируем фигуру.'], tip: 'Джинджер контролирует прямые линии, а Бобетт быстро маневрирует. Их сила — в контроле разных дистанций.', warning: 'Это гамбитная идея, а не форсированный выигрыш.', art: 'ginger' },
+          { id: 'bobette-carousel', title: '🎁 Карусель Бобетт', tag: 'Двойной конь', difficulty: 'Лёгкая', intro: 'План строится вокруг центрального прыжка Бобетт. Её дополнительные короткие ходы позволяют не только атаковать, но и быстро перестраиваться.', moves: ['1. d4 d5 — борьба за центр.', '2. Бобетт b1–c3 — атакуем центральные клетки.', '… Кf6 — соперник развивает коня.', '3. e4!? — предлагаем пешку.', '… dxe4 4. Бобетт c3xe4 — возвращаем материал.'], tip: 'Не ставь обе Бобетт на одну линию атаки.', warning: 'Если соперник не берёт пешку e4, оцени центр заново.', art: 'bobette' },
+          { id: 'ginger-cross', title: '🧡 Перекрёстная атака Джинджер', tag: 'Джинджер + контроль центра', difficulty: 'Средняя', intro: 'Джинджер подключается к атаке по открытой вертикали, пока пешки и лёгкие фигуры занимают центр. Важно не выпускать её слишком рано под размен.', moves: ['1. e4 — освобождаем диагонали и центр.', '… e5 — соперник отвечает симметрично.', '2. Кf3 — развиваем фигуру с темпом.', '… Кc6 — соперник защищает пешку.', '3. d4 — вскрываем центр и готовим активизацию Джинджер.'], tip: 'Перед выходом Джинджер проверь, что её линия не перекрыта своими фигурами.', warning: 'Не меняй центральные пешки автоматически: сначала оцени, какие линии откроются.', art: 'ginger' },
+          { id: 'boxten-gambit', title: '📦 Гамбит Бокстена', tag: 'Диагональный рывок', difficulty: 'Экспериментальная', intro: 'Бокстен использует диагональные шаги, чтобы быстро давить на центр. Его продвижение может создать темп, но оставляет важные поля без пешечной защиты.', moves: ['1. d4 — занимаем центр.', '… d5 — соперник отвечает.', '2. e3 — поддерживаем центр.', '… Кf6 — соперник развивает коня.', '3. Бокстен e2–g4 — диагональный рывок возможен только при свободном пути и подходящей позиции.'], tip: 'Бокстен ходит по диагонали на одну или две клетки; проверяй промежуточную клетку.', warning: 'Не считай ранний рывок обязательным: иногда развитие обычной фигуры полезнее.', art: 'boxten' }
         ],
         twisted: [
-          { title: '🩸 Гамбит потерянной Тиши', tag: 'Тиша + вскрытие центра', difficulty: 'Средняя', intro: 'Тиша выходит с f8 на f6 по открытой вертикали и помогает создавать давление на центральные поля. Гамбитная часть — временная отдача пешки ради темпа.', moves: ['1. e4 — мультяшки занимают центр.', '… f5!? — Твистеды продвигают пешку f7 на f5, принимая риск ослабления короля.', '2. exf5 — соперник может забрать пешку.', '… Тиша f8–f6 — выводим Тишу на активную клетку, если вертикаль свободна.', '3. d4 — соперник укрепляет центр.', '… Шримпо g7–g6 — подключаем ближнюю фигуру к борьбе за фланг.'], tip: 'Тиша перемещается ровно на две клетки по вертикали или горизонтали. Перед ходом проверь, что промежуточная клетка свободна.', warning: 'Продвижение f-пешки ослабляет королевский фланг. Если Тиша не создаёт угроз, жертва может оказаться просто потерей пешки.', art: 'tisha' },
-          { title: '👁️ Безликое наступление', tag: 'Два Шримпо', difficulty: 'Экспериментальная', intro: 'Вместо привычного пешечного построения попробуй использовать Шримпо для раннего контроля ближних центральных клеток.', moves: ['1. d4 — мультяшки занимают центр.', '… Шримпо c7–c6 — первый шаг к центральной зоне.', '2. e4 — соперник расширяет центр.', '… Шримпо c6–d5 — если клетка d5 свободна, Шримпо занимает её.', '3. Кc3 — мультяшки усиливают давление на центр.', '… f7–f5!? — пробуем вскрыть позицию и поддержать активную игру.'], tip: 'Шримпо ходит на одну клетку вокруг себя, кроме назад. Используй его для поддержки соседних клеток, а не как дальнобойную фигуру.', warning: 'Это экспериментальная схема: продвижение пешки f может быть рискованным, а Шримпо легко ограничить дальнобойными фигурами.', art: 'shrimpo' }
+          { id: 'lost-tisha', title: '🩸 Гамбит потерянной Тиши', tag: 'Тиша + вскрытие центра', difficulty: 'Средняя', intro: 'Тиша помогает создавать давление на центральные поля. Гамбитная часть — временная отдача пешки ради темпа.', moves: ['1. e4 — мультяшки занимают центр.', '… f5!? — Твистеды продвигают пешку f7 на f5.', '2. exf5 — соперник может забрать пешку.', '… Тиша f8–f6 — выводим Тишу, если промежуточная клетка свободна.', '3. d4 — соперник укрепляет центр.'], tip: 'Тиша перемещается ровно на две клетки по вертикали или горизонтали.', warning: 'Продвижение f-пешки ослабляет королевский фланг.', art: 'tisha' },
+          { id: 'faceless-advance', title: '👁️ Безликое наступление', tag: 'Два Шримпо', difficulty: 'Экспериментальная', intro: 'Используй Шримпо для раннего контроля ближних центральных клеток.', moves: ['1. d4 — мультяшки занимают центр.', '… Шримпо c7–c6 — первый шаг к центральной зоне.', '2. e4 — соперник расширяет центр.', '… Шримпо c6–d5 — если клетка d5 свободна, Шримпо занимает её.', '3. Кc3 — мультяшки усиливают давление.'], tip: 'Шримпо ходит на одну клетку вокруг себя, кроме назад.', warning: 'Шримпо легко ограничить дальнобойными фигурами.', art: 'shrimpo' },
+          { id: 'shrimpo-hunt', title: '🦐 Охота Шримпо', tag: 'Ближний бой + ловушка', difficulty: 'Средняя', intro: 'Шримпо стремится занять соседние клетки и ограничить продвижение противника. Не отправляй его одного: поддержка пешек и фигур особенно важна.', moves: ['1. e4 — мультяшки занимают центр.', '… Шримпо c7–c6 — начинаем сближение.', '2. d4 — соперник укрепляет центр.', '… Шримпо c6–d5 — занимаем соседнее центральное поле.', '3. Кc3 — соперник усиливает давление.'], tip: 'Шримпо не умеет отступать назад, поэтому заранее оставь ему безопасные соседние клетки.', warning: 'Если противник перекроет путь, Шримпо может оказаться отрезан от игры.', art: 'shrimpo' },
+          { id: 'dark-breakthrough', title: '🌑 Тёмный прорыв', tag: 'Тиша + пешечный прорыв', difficulty: 'Экспериментальная', intro: 'План строится на своевременном продвижении пешки и использовании необычного хода Тиши для давления по прямой.', moves: ['1. e4 — мультяшки занимают центр.', '… e5 — отвечаем борьбой за центр.', '2. Кf3 — соперник развивает коня.', '… d6 — укрепляем центральную пешку.', '3. d4 — соперник вскрывает центр.', '… Тиша f8–f6 — ищем активную линию, если путь свободен.'], tip: 'Тиша особенно полезна на открытых вертикалях и горизонталях.', warning: 'Не открывай центр, пока король остаётся в опасности.', art: 'tisha' }
         ]
       };
       let encyclopediaSide = 'toons';
       let encyclopediaIndex = 0;
+      function getTrainingPositions(entry) {
+        // У каждого дебюта собственные позиции и собственная последовательность ходов.
+        // Координаты указаны с точки зрения игрока: белые фигуры находятся снизу.
+        const P = (fr, fc, tr, tc, reply = null) => ({
+          from: { r: fr, c: fc }, to: { r: tr, c: tc }, reply
+        });
+        const R = (fr, fc, tr, tc) => ({ from: { r: fr, c: fc }, to: { r: tr, c: tc } });
+        const scripts = {
+          'new-year': [
+            { title: 'Позиция 1 — Бобетт и Джинджер', instruction: 'Сначала займи центр, затем выведи именно Бобетт. После ответа соперника расчисти вертикаль для Джинджер.', steps: [
+              P(6,4,4,4,R(1,3,3,3)),       // e2-e4 / d7-d5
+              P(7,1,5,2,R(0,6,2,5)),       // Бобетт b1-c3 / конь g8-f6
+              P(6,0,4,0,R(1,4,2,4)),       // a2-a4 / e7-e6
+              P(7,0,5,0)                  // Джинджер a1-a3
+            ]},
+            { title: 'Позиция 2 — вторая Бобетт', instruction: 'Развивай Бобетт с другого фланга, а затем освободи вертикаль для второй Джинджер.', steps: [
+              P(6,3,4,3,R(1,4,2,4)),       // d2-d4 / e7-e6
+              P(7,6,5,5,R(0,6,2,5)),       // Бобетт g1-f3 / конь g8-f6
+              P(6,7,4,7,R(1,0,2,0)),       // h2-h4 / a7-a6
+              P(7,7,5,7)                  // Джинджер h1-h3
+            ]}
+          ],
+          'bobette-carousel': [
+            { title: 'Позиция 1 — центральный прыжок', instruction: 'Выведи Бобетт на c3. После ответа соперника используй её необычный ход, чтобы взять пешку d5.', steps: [
+              P(7,1,5,2,R(1,3,3,3)),       // Бобетт b1-c3 / d7-d5
+              P(7,6,5,5,R(0,1,2,2)),       // вторая Бобетт g1-f3 / конь b8-c6
+              P(5,2,3,3)                  // Бобетт c3xd5
+            ]},
+            { title: 'Позиция 2 — карусель с другого фланга', instruction: 'Начни со второй Бобетт, затем используй её прыжок для захвата центральной пешки.', steps: [
+              P(7,6,5,5,R(1,4,3,4)),       // Бобетт g1-f3 / e7-e5
+              P(5,5,3,4,R(0,1,2,2)),       // Бобетт f3xe5 / конь b8-c6
+              P(7,1,5,2)                  // вторая Бобетт b1-c3
+            ]}
+          ],
+          'ginger-cross': [
+            { title: 'Позиция 1 — открытая вертикаль a', instruction: 'Уведи пешку с a2 сразу на a4. Это освободит путь Джинджер с a1 на a3.', steps: [
+              P(6,0,4,0,R(1,3,3,3)),       // a2-a4 / d7-d5
+              P(7,0,5,0,R(0,6,2,5)),       // Джинджер a1-a3 / конь g8-f6
+              P(5,0,5,1)                  // Джинджер a3-b3
+            ]},
+            { title: 'Позиция 2 — открытая вертикаль h', instruction: 'Освободи линию h и выведи Джинджер с противоположного края доски.', steps: [
+              P(6,7,4,7,R(1,3,3,3)),       // h2-h4 / d7-d5
+              P(7,7,5,7,R(0,1,2,2)),       // Джинджер h1-h3 / конь b8-c6
+              P(5,7,5,6)                  // Джинджер h3-g3
+            ]}
+          ],
+          'boxten-gambit': [
+            { title: 'Позиция 1 — диагональный рывок', instruction: 'Бокстен стоит на e2. Его особый ход позволяет пройти по диагонали сразу на g4.', steps: [
+              P(6,4,4,6,R(1,3,3,3)),       // Бокстен e2-g4 / d7-d5
+              P(4,6,2,4,R(0,6,2,5))        // Бокстен g4-e6 / конь g8-f6
+            ]},
+            { title: 'Позиция 2 — рывок к c4', instruction: 'Попробуй другой диагональный маршрут Бокстена: с e2 на c4.', steps: [
+              P(6,4,4,2,R(1,4,3,4)),       // Бокстен e2-c4 / e7-e5
+              P(4,2,2,4,R(0,1,2,2))        // Бокстен c4-e6 / конь b8-c6
+            ]}
+          ],
+          'lost-tisha': [
+            { title: 'Позиция 1 — расчистка пути Тиши', instruction: 'Тиша ходит ровно на две клетки по прямой. Сначала убери пешку с c2, затем переведи Тишу с c1 на c3.', steps: [
+              P(6,2,4,2,R(1,4,3,4)),       // c2-c4 / e7-e5
+              P(7,2,5,2,R(1,3,3,3))        // Тиша c1-c3 / d7-d5
+            ]},
+            { title: 'Позиция 2 — второй выход Тиши', instruction: 'Освободи вертикаль c ходом пешки c2-c4, затем выведи Тишу с c1 на c3.', steps: [
+              P(6,3,4,3,R(1,0,2,0)),       // d2-d4 / a7-a6
+              P(6,2,4,2,R(1,6,2,6)),       // c2-c4 / g7-g6
+              P(7,2,5,2)                  // Тиша c1-c3
+            ]}
+          ],
+          'faceless-advance': [
+            { title: 'Позиция 1 — первый Шримпо', instruction: 'Шримпо на b2 может идти вперёд по диагонали. Переведи его на c3.', steps: [
+              P(6,1,5,2,R(1,3,3,3)),       // Шримпо b2-c3 / d7-d5
+              P(6,5,5,4,R(1,6,2,6))        // второй Шримпо f2-e3 / g7-g6
+            ]},
+            { title: 'Позиция 2 — второй фланг', instruction: 'Начни со второго Шримпо: шагни с f2 на g3, не пытаясь отступать назад.', steps: [
+              P(6,5,5,6,R(1,2,3,2)),       // Шримпо f2-g3 / c7-c5
+              P(5,6,4,5,R(1,4,2,4))        // Шримпо g3-f4 / e7-e6
+            ]}
+          ],
+          'shrimpo-hunt': [
+            { title: 'Позиция 1 — охота в центре', instruction: 'Подведи Шримпо с b2 на c3, а затем продвинь его с c3 на d4.', steps: [
+              P(6,1,5,2,R(1,4,3,4)),       // b2-c3 / e7-e5
+              P(5,2,4,3,R(1,3,3,3))        // c3-d4 / d7-d5
+            ]},
+            { title: 'Позиция 2 — ловушка с правого фланга', instruction: 'Зайди Шримпо с f2 на e3, а затем продолжи сближение на d4.', steps: [
+              P(6,5,5,4,R(1,3,3,3)),       // f2-e3 / d7-d5
+              P(5,4,4,3,R(1,6,2,6))        // e3-d4 / g7-g6
+            ]}
+          ],
+          'dark-breakthrough': [
+            { title: 'Позиция 1 — прорыв Тиши и Шримпо', instruction: 'Освободи вертикаль c для Тиши, затем выведи Шримпо на свободное поле a3.', steps: [
+              P(6,2,4,2,R(1,3,3,3)),       // c2-c4 / d7-d5
+              P(7,2,5,2,R(0,6,2,5)),       // Тиша c1-c3 / конь g8-f6
+              P(6,1,5,0)                  // Шримпо b2-a3
+            ]},
+            { title: 'Позиция 2 — прорыв с другого фланга', instruction: 'Начни с продвижения Шримпо, затем расчисти путь для Тиши.', steps: [
+              P(6,5,5,6,R(1,2,3,2)),       // Шримпо f2-g3 / c7-c5
+              P(6,2,4,2,R(1,4,2,4)),       // c2-c4 / e7-e6
+              P(7,2,5,2)                  // Тиша c1-c3
+            ]}
+          ]
+        };
+        return scripts[entry.id] || [];
+      }
       function renderEncyclopedia() {
         const entries = ENCYCLOPEDIA[encyclopediaSide];
+        if (encyclopediaIndex >= entries.length) encyclopediaIndex = 0;
         document.getElementById('ency-side-toons').className = encyclopediaSide === 'toons' ? 'dandy-btn px-4 py-2 rounded-xl bg-amber-400 text-[#240e02] font-bold text-sm' : 'dandy-btn px-4 py-2 rounded-xl bg-[#30251d] text-amber-100 border border-amber-400/30 font-bold text-sm';
         document.getElementById('ency-side-twisted').className = encyclopediaSide === 'twisted' ? 'dandy-btn px-4 py-2 rounded-xl bg-rose-500 text-white font-bold text-sm' : 'dandy-btn px-4 py-2 rounded-xl bg-[#30202a] text-rose-200 border border-rose-400/30 font-bold text-sm';
         const list = document.getElementById('ency-entry-list'); list.innerHTML = '';
-        entries.forEach((entry, i) => { const b = document.createElement('button'); b.type='button'; b.className = `text-left rounded-xl border p-3 transition ${i===encyclopediaIndex?'border-violet-300 bg-violet-500/20':'border-amber-400/20 bg-black/20 hover:bg-white/5'}`; b.innerHTML=`<div class="font-bold text-sm text-amber-100">${entry.title}</div><div class="text-[11px] text-amber-200/60 mt-1">${entry.tag} · ${entry.difficulty}</div>`; b.addEventListener('click',()=>{encyclopediaIndex=i;renderEncyclopedia();}); list.appendChild(b); });
+        const orderedEntries = entries.map((entry, originalIndex) => ({entry, originalIndex})).sort((a,b) => Number(trainingFavorites.has(b.entry.id)) - Number(trainingFavorites.has(a.entry.id)));
+        orderedEntries.forEach(({entry, originalIndex}) => {
+          const b = document.createElement('button'); b.type='button';
+          b.className = `text-left rounded-xl border p-3 transition ${originalIndex===encyclopediaIndex?'border-violet-300 bg-violet-500/20':'border-amber-400/20 bg-black/20 hover:bg-white/5'}`;
+          b.innerHTML=`<div class="flex items-center justify-between gap-2"><span class="font-bold text-sm text-amber-100">${entry.title}</span><span class="text-lg" aria-label="${trainingFavorites.has(entry.id)?'В избранном':'Добавить в избранное'}">${trainingFavorites.has(entry.id)?'💛':'♡'}</span></div><div class="text-[11px] text-amber-200/60 mt-1">${entry.tag} · ${entry.difficulty}</div>`;
+          b.addEventListener('click',()=>{encyclopediaIndex=originalIndex;renderEncyclopedia();}); list.appendChild(b);
+        });
         const e = entries[encyclopediaIndex] || entries[0];
         const accent = encyclopediaSide === 'toons' ? 'amber' : 'rose';
-        document.getElementById('ency-detail').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span class="text-xs font-bold uppercase tracking-widest text-${accent}-300">${encyclopediaSide==='toons'?'Сторона мультяшек':'Сторона твистедов'}</span><span class="text-xs rounded-full bg-white/10 px-3 py-1 text-amber-100">${e.difficulty}</span></div><h3 class="font-display text-2xl sm:text-3xl font-black text-white mb-2">${e.title}</h3><div class="text-xs text-violet-200 mb-4">${e.tag}</div><p class="text-sm leading-relaxed text-amber-50/85 mb-4">${e.intro}</p><div class="rounded-xl bg-black/30 border border-amber-400/20 p-3 mb-4"><div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">План дебюта</div><ol class="space-y-2 text-sm text-amber-50/90">${e.moves.map(m=>`<li>${m}</li>`).join('')}</ol></div><div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 mb-3"><div class="text-xs font-bold text-emerald-300 mb-1">Тактическая идея</div><p class="text-sm text-emerald-50/90">${e.tip}</p></div><div class="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3"><div class="text-xs font-bold text-rose-300 mb-1">На что обратить внимание</div><p class="text-sm text-rose-50/90">${e.warning}</p></div>`;
+        const isFav = trainingFavorites.has(e.id);
+        const positions = getTrainingPositions(e);
+        document.getElementById('ency-detail').innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2 mb-3"><span class="text-xs font-bold uppercase tracking-widest text-${accent}-300">${encyclopediaSide==='toons'?'Сторона мультяшек':'Сторона твистедов'}</span><span class="text-xs rounded-full bg-white/10 px-3 py-1 text-amber-100">${e.difficulty}</span></div><h3 class="font-display text-2xl sm:text-3xl font-black text-white mb-2">${e.title}</h3><div class="text-xs text-violet-200 mb-4">${e.tag}</div><p class="text-sm leading-relaxed text-amber-50/85 mb-4">${e.intro}</p><div class="rounded-xl bg-black/30 border border-amber-400/20 p-3 mb-4"><div class="text-xs font-bold uppercase tracking-wider text-amber-300 mb-2">План дебюта</div><ol class="space-y-2 text-sm text-amber-50/90">${e.moves.map(m=>`<li>${m}</li>`).join('')}</ol></div><div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 mb-3"><div class="text-xs font-bold text-emerald-300 mb-1">Тактическая идея</div><p class="text-sm text-emerald-50/90">${e.tip}</p></div><div class="rounded-xl bg-rose-500/10 border border-rose-400/25 p-3 mb-4"><div class="text-xs font-bold text-rose-300 mb-1">На что обратить внимание</div><p class="text-sm text-rose-50/90">${e.warning}</p></div><div class="flex flex-wrap gap-2 mb-3"><button id="btn-debut-favorite" type="button" class="dandy-btn rounded-xl border border-amber-300/50 bg-amber-400/15 px-3 py-2 text-sm font-bold text-amber-100">${isFav?'💛 Убрать из избранного':'♡ В избранное'}</button><span class="self-center text-xs text-amber-100/60">Тренировочные позиции:</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${positions.map((pos,i)=>`<button type="button" data-training-position="${i}" class="dandy-btn rounded-xl border border-sky-300/40 bg-sky-500/15 p-3 text-left text-sm font-bold text-sky-100">▶ ${pos.title}</button>`).join('')}</div>`;
+        document.getElementById('btn-debut-favorite').addEventListener('click',()=>{ if(trainingFavorites.has(e.id)) trainingFavorites.delete(e.id); else trainingFavorites.add(e.id); saveTrainingFavorites(); renderEncyclopedia(); });
+        document.querySelectorAll('[data-training-position]').forEach(btn=>btn.addEventListener('click',()=>startDebutTraining(encyclopediaSide,e,Number(btn.dataset.trainingPosition))));
       }
+      function startDebutTraining(side, entry, positionIndex) {
+        const previousPlayerFaction = trainingSession ? trainingSession.previousPlayerFaction : state.playerFaction;
+        const previousBotUsePaidFigures = trainingSession ? trainingSession.previousBotUsePaidFigures : state.botUsePaidFigures;
+        state.playerFaction = side === 'twisted' ? 'twisteds' : 'toons';
+        state.mode = 'training';
+        state.botUsePaidFigures = false;
+
+        // Сохраняем экипировку игрока, временно включаем нужных персонажей,
+        // и только после этого создаём доску. Раньше доска создавалась ДО включения
+        // персонажей, поэтому на ней оставались обычные Астро/Ви и пешки.
+        const trainingRosterSnapshot = {
+          unlocked: { ...rosterState.unlocked }, sproutSlot: rosterState.sproutSlot,
+          boxtenMode: rosterState.boxtenMode, brushaSlot: rosterState.brushaSlot,
+          useGinger: rosterState.useGinger, useBessie: rosterState.useBessie,
+          useGigi: rosterState.useGigi, useGourdy: rosterState.useGourdy,
+          useBobette: rosterState.useBobette, useLostTisha: rosterState.useLostTisha,
+          useFacelessShrimpo: rosterState.useFacelessShrimpo, useLongShelly: rosterState.useLongShelly, useTwistedPebble: rosterState.useTwistedPebble
+        };
+
+        rosterState.unlocked = { ...rosterState.unlocked,
+          sprout: true, boxten: true, brusha: true, bessie: true, gigi: true,
+          gourdy: true, bobette: true, ginger: true, lostTisha: true, facelessShrimpo: true
+        };
+        rosterState.sproutSlot = 'none';
+        rosterState.boxtenMode = entry.id === 'boxten-gambit' ? 'one' : 'none';
+        rosterState.brushaSlot = 'none';
+        rosterState.useGinger = entry.id === 'new-year' || entry.id === 'ginger-cross';
+        rosterState.useBobette = entry.id === 'new-year' || entry.id === 'bobette-carousel';
+        rosterState.useBessie = false;
+        rosterState.useGigi = false;
+        rosterState.useGourdy = false;
+        rosterState.useLostTisha = true;
+        rosterState.useFacelessShrimpo = true;
+        rosterState.useLongShelly = false; rosterState.useTwistedPebble = false;
+
+        resetMatchState();
+
+        // Возвращаем настройки инвентаря пользователя: тренировочная расстановка
+        // уже создана и не должна менять его сохранённую экипировку.
+        rosterState.unlocked = trainingRosterSnapshot.unlocked;
+        rosterState.sproutSlot = trainingRosterSnapshot.sproutSlot;
+        rosterState.boxtenMode = trainingRosterSnapshot.boxtenMode;
+        rosterState.brushaSlot = trainingRosterSnapshot.brushaSlot;
+        rosterState.useGinger = trainingRosterSnapshot.useGinger;
+        rosterState.useBessie = trainingRosterSnapshot.useBessie;
+        rosterState.useGigi = trainingRosterSnapshot.useGigi;
+        rosterState.useGourdy = trainingRosterSnapshot.useGourdy;
+        rosterState.useBobette = trainingRosterSnapshot.useBobette;
+        rosterState.useLostTisha = trainingRosterSnapshot.useLostTisha;
+        rosterState.useFacelessShrimpo = trainingRosterSnapshot.useFacelessShrimpo;
+        rosterState.useLongShelly = trainingRosterSnapshot.useLongShelly; rosterState.useTwistedPebble = trainingRosterSnapshot.useTwistedPebble;
+
+        state.turn = 'w'; state.gameOver = false; state.rewardGrantedThisMatch = true;
+        const positions = getTrainingPositions(entry);
+        const position = positions[positionIndex];
+        if (!position) {
+          console.error('Не найдена тренировочная позиция:', entry.id, positionIndex);
+          return;
+        }
+        trainingSession = { entryId: entry.id, entryTitle: entry.title, positionIndex, steps: position.steps, stepIndex: 0, message: position.instruction, complete: false, previousPlayerFaction, previousBotUsePaidFigures };
+        document.getElementById('training-controls').classList.remove('hidden');
+        document.getElementById('training-instruction').textContent = `${entry.title} · ${position.title}: ${position.instruction}`;
+        showScreen(gameScreen); renderBoard();
+      }
+      function restartDebutTraining() {
+        if (!trainingSession) return;
+        const entry = [...ENCYCLOPEDIA.toons,...ENCYCLOPEDIA.twisted].find(e=>e.id===trainingSession.entryId);
+        if (entry) startDebutTraining(ENCYCLOPEDIA.toons.includes(entry)?'toons':'twisted',entry,trainingSession.positionIndex);
+      }
+      function handleTrainingSquareClick(r,c) {
+        if (!trainingSession || trainingSession.complete) return;
+        const expected = trainingSession.steps[trainingSession.stepIndex];
+        if (!state.selected) {
+          if (r===expected.from.r && c===expected.from.c && state.board[r][c]?.color==='w') {
+            state.selected={r,c}; state.legalMoves=getLegalMoves(state.board,r,c,state.castling,state.enPassant);
+            trainingSession.message='Теперь нажми на подсвеченную клетку назначения.';
+          } else {
+            trainingSession.message='Попробуй выбрать подсвеченную фигуру — именно она должна сделать ход.';
+          }
+          renderBoard(); return;
+        }
+        if (r===expected.from.r && c===expected.from.c) { state.selected=null; state.legalMoves=[]; trainingSession.message='Выбор отменён. Выбери подсвеченную фигуру.'; renderBoard(); return; }
+        if (r!==expected.to.r || c!==expected.to.c) {
+          trainingSession.message='Это не тот ход. Подсветка показывает нужную клетку назначения.'; renderBoard(); return;
+        }
+        const legal = state.legalMoves.find(m=>m.r===expected.to.r && m.c===expected.to.c);
+        if (!legal) { trainingSession.message='В этой позиции ход не прошёл проверку правил. Попробуй начать позицию заново.'; renderBoard(); return; }
+        const playerResult=applyMoveToState(state.board,expected.from,legal,state.castling,'q');
+        if (playerResult.invalidKingCapture) return;
+        state.board=playerResult.board; state.castling=playerResult.castling; state.enPassant=playerResult.enPassant;
+        state.lastMove={from:expected.from,to:expected.to}; state.selected=null; state.legalMoves=[];
+        if (expected.reply) {
+          const replyMoves=getLegalMoves(state.board,expected.reply.from.r,expected.reply.from.c,state.castling,state.enPassant);
+          const reply=replyMoves.find(m=>m.r===expected.reply.to.r && m.c===expected.reply.to.c);
+          if (reply) {
+            const replyResult=applyMoveToState(state.board,expected.reply.from,reply,state.castling,'q');
+            state.board=replyResult.board; state.castling=replyResult.castling; state.enPassant=replyResult.enPassant;
+            state.lastMove={from:expected.reply.from,to:expected.reply.to};
+          }
+        }
+        trainingSession.stepIndex++;
+        if (trainingSession.stepIndex>=trainingSession.steps.length) {
+          trainingSession.complete=true; trainingSession.message='Позиция пройдена! Отличная работа.';
+        } else {
+          trainingSession.message='Верно! Соперник ответил. Теперь выполни следующий подсвеченный ход.';
+        }
+        renderBoard();
+      }
+      document.getElementById('btn-training-exit').addEventListener('click',()=>{if(trainingSession){state.playerFaction=trainingSession.previousPlayerFaction;state.botUsePaidFigures=trainingSession.previousBotUsePaidFigures;}trainingSession=null;document.getElementById('training-controls').classList.add('hidden');showScreen(encyclopediaScreen);renderEncyclopedia();});
+      document.getElementById('btn-training-restart').addEventListener('click',restartDebutTraining);
       document.getElementById('btn-open-encyclopedia').addEventListener('click',()=>{SoundFX.move();showScreen(encyclopediaScreen);renderEncyclopedia();});
       document.getElementById('btn-encyclopedia-back').addEventListener('click',()=>{SoundFX.move();showScreen(inventoryScreen);renderInventory();});
       document.getElementById('ency-side-toons').addEventListener('click',()=>{encyclopediaSide='toons';encyclopediaIndex=0;renderEncyclopedia();});
@@ -5211,6 +5621,8 @@
           difficultyModal.classList.remove('flex');
 
           playElevatorTransition(() => {
+            trainingSession = null;
+            document.getElementById('training-controls').classList.add('hidden');
             state.mode = 'bot';
             state.difficulty = diff;
             resetMatchState();
@@ -5223,6 +5635,8 @@
       document.getElementById('btn-play-friend').addEventListener('click', () => {
         if (state.isAnimatingElevator) return;
         playElevatorTransition(() => {
+          trainingSession = null;
+          document.getElementById('training-controls').classList.add('hidden');
           state.mode = 'friend';
           resetMatchState();
           showScreen(gameScreen);
@@ -5231,6 +5645,7 @@
       });
 
       document.getElementById('btn-restart').addEventListener('click', () => {
+        if (trainingSession) { restartDebutTraining(); return; }
         if (!state.mode || state.isAnimatingElevator) return;
         playElevatorTransition(() => {
           resetMatchState();
@@ -5239,6 +5654,7 @@
       });
 
       document.getElementById('btn-back-menu').addEventListener('click', () => {
+        if (trainingSession) { state.playerFaction=trainingSession.previousPlayerFaction; state.botUsePaidFigures=trainingSession.previousBotUsePaidFigures; trainingSession = null; document.getElementById('training-controls').classList.add('hidden'); showScreen(encyclopediaScreen); renderEncyclopedia(); return; }
         if (state.isAnimatingElevator) return;
         playElevatorTransition(() => {
           closeMatchResultModal();
@@ -5299,10 +5715,11 @@
         event.target.value = '';
       });
 
-      const twistedPreviewTisha = document.querySelector('#twisted-shop-panel [data-twisted-buy="lostTisha"]')?.parentElement.querySelector('div.w-16');
-      const twistedPreviewShrimpo = document.querySelector('#twisted-shop-panel [data-twisted-buy="facelessShrimpo"]')?.parentElement.querySelector('div.w-16');
-      if (twistedPreviewTisha) twistedPreviewTisha.innerHTML = getPieceSVG({ color: 'b', type: 'lostTisha' }, 'w-14 h-14');
-      if (twistedPreviewShrimpo) twistedPreviewShrimpo.innerHTML = getPieceSVG({ color: 'b', type: 'facelessShrimpo' }, 'w-14 h-14');
+      const twistedPreviewTypes = ['facelessShrimpo', 'lostTisha', 'longShelly', 'twistedPebble'];
+      twistedPreviewTypes.forEach((type) => {
+        const preview = document.querySelector(`#twisted-shop-panel [data-twisted-buy="${type}"]`)?.parentElement.querySelector('div.w-16');
+        if (preview) preview.innerHTML = getPieceSVG({ color: 'b', type }, 'w-14 h-14');
+      });
       document.getElementById('btn-twisted-shop')?.addEventListener('click', () => {
         document.getElementById('twisted-shop-panel').classList.toggle('hidden');
       });
@@ -5314,16 +5731,35 @@
       document.querySelectorAll('[data-twisted-buy]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const key = btn.getAttribute('data-twisted-buy');
-          if (key === 'lostTisha') rosterState.unlocked.lostTisha = true;
-          if (key === 'facelessShrimpo') rosterState.unlocked.facelessShrimpo = true;
-          saveProgress();
-          setShopNotice('Фигура добавлена в инвентарь бесплатно!', false);
-          shopState.selectedInventoryId = key === 'lostTisha' ? 'b-lost-tisha' : 'b-faceless-shrimpo';
-          renderShopCatalog();
+          const price = TUNE_PRICES[key];
+          const item = FIGURE_CATALOG.find((f) => f.type === key);
+          if (!item || !Number.isFinite(price)) return;
+          if (!rosterState.unlocked[key]) {
+            if (rosterState.ichor < price) {
+              SoundFX.fail(); setShopNotice(`Не хватает Ихора: для «${item.name}» нужно ${price}, у тебя ${rosterState.ichor}.`, true); return;
+            }
+            rosterState.ichor -= price;
+            rosterState.unlocked[key] = true;
+            if (key === 'lostTisha') rosterState.useLostTisha = true;
+            if (key === 'facelessShrimpo') rosterState.useFacelessShrimpo = true;
+            if (key === 'longShelly') { rosterState.useLongShelly = true; rosterState.useTwistedPebble = false; }
+            if (key === 'twistedPebble') { rosterState.useTwistedPebble = true; rosterState.useLongShelly = false; }
+            saveProgress(); SoundFX.buy();
+            setShopNotice(`Куплен «${item.name}» за ${price} Ихора! Фигура добавлена в инвентарь.`, false);
+          } else {
+            shopState.selectedInventoryId = item.id; showScreen(inventoryScreen); renderInventory(); return;
+          }
+          shopState.selectedInventoryId = item.id;
+          renderShopCatalog(); renderInventory(); updateMachineUI();
+          btn.textContent = 'В инвентаре';
         });
       });
 
       loadProgress();
+      document.querySelectorAll('[data-twisted-buy]').forEach((btn) => {
+        const key = btn.getAttribute('data-twisted-buy');
+        if (rosterState.unlocked[key]) btn.textContent = 'В инвентаре';
+      });
       updateMachineUI();
       renderBoard();
     })();
