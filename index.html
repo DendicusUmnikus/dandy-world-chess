@@ -2476,7 +2476,7 @@
 
           card.innerHTML = `
             <div class="w-16 h-16 rounded-2xl bg-[#2c190d] border border-amber-400/40 flex items-center justify-center">
-              ${getPieceSVG({ color: 'w', type: key }, 'w-14 h-14')}
+              ${getPieceSVG({ color: 'w', type: key, visualFaction: 'toons' }, 'w-14 h-14')}
             </div>
             <div>
               <div class="font-display font-bold text-base text-white">${item.name}</div>
@@ -2648,7 +2648,7 @@
           btn.innerHTML = `
             ${isLocked ? `<span class="absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded bg-zinc-800 text-amber-300 border border-amber-400/30">${item.shopPrice}</span>` : ''}
             <div class="w-12 h-12 flex items-center justify-center">
-              ${getPieceSVG({ color: item.color, type: item.type }, 'w-11 h-11')}
+              ${getPieceSVG({ color: item.color, type: item.type, visualFaction: item.color === 'w' ? 'toons' : 'twisteds' }, 'w-11 h-11')}
             </div>
             <span class="font-display font-bold text-xs text-amber-100 truncate max-w-full">${item.name}</span>
           `;
@@ -2670,7 +2670,7 @@
           FIGURE_CATALOG.find((f) => f.id === shopState.selectedInventoryId) || FIGURE_CATALOG[0];
 
         document.getElementById('inv-detail-icon').innerHTML = getPieceSVG(
-          { color: active.color, type: active.type },
+          { color: active.color, type: active.type, visualFaction: active.color === 'w' ? 'toons' : 'twisteds' },
           'w-16 h-16'
         );
         document.getElementById('inv-detail-role').textContent = active.role;
@@ -3191,9 +3191,11 @@
         // Внешний вид определяется фракцией, а не техническим цветом клетки.
         // В партии за Твистедов игроковые фигуры имеют цвет 'w' после разворота доски,
         // но должны сохранять Твистед-спрайты; Мультяшки при этом остаются мультяшками.
-        const isToonVisual = state.playerFaction === 'twisteds'
-          ? piece.color === 'b'
-          : piece.color === 'w';
+        const isToonVisual = piece.visualFaction
+          ? piece.visualFaction === 'toons'
+          : (state.playerFaction === 'twisteds'
+            ? piece.color === 'b'
+            : piece.color === 'w');
         if (isToonVisual) {
           switch (piece.type) {
             case 'k':
