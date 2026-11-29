@@ -141,6 +141,10 @@
       transition: transform 0.15s ease;
     }
 
+    .piece-svg.mastery-monochrome {
+      filter: grayscale(1) contrast(1.12) drop-shadow(0 4px 5px rgba(0, 0, 0, 0.65)) !important;
+    }
+
     .square-btn:hover .piece-svg {
       transform: scale(1.06);
     }
@@ -761,17 +765,23 @@
         </div>
 
         <div id="inventory-detail-card" class="lg:col-span-6 rounded-3xl border-2 border-amber-400/40 bg-gradient-to-b from-[#211915] to-[#140f0c] p-5 shadow-2xl">
-          <div class="flex items-center gap-4">
-            <div id="inv-detail-icon" class="w-20 h-20 rounded-2xl bg-[#2d1a0e] border-2 border-amber-400/50 flex items-center justify-center shrink-0"></div>
-            <div>
-              <span id="inv-detail-role" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 mb-1">
-                Роль
-              </span>
-              <h3 id="inv-detail-name" class="font-display text-2xl font-bold text-white">
-                Выбери фигуру
-              </h3>
-              <p id="inv-detail-side" class="text-xs text-amber-200/70"></p>
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-4 min-w-0">
+              <div id="inv-detail-icon" class="w-20 h-20 rounded-2xl bg-[#2d1a0e] border-2 border-amber-400/50 flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0">
+                <span id="inv-detail-role" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 mb-1">
+                  Роль
+                </span>
+                <h3 id="inv-detail-name" class="font-display text-2xl font-bold text-white">
+                  Выбери фигуру
+                </h3>
+                <p id="inv-detail-side" class="text-xs text-amber-200/70"></p>
+              </div>
             </div>
+            <button id="btn-open-mastery" type="button" title="Мастерство фигуры" aria-label="Открыть мастерство фигуры"
+              class="hidden shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-800 hover:from-violet-400 hover:to-purple-700 border-2 border-violet-200/80 text-white text-xl shadow-[0_4px_0_#3b0764,0_8px_16px_rgba(0,0,0,.4)] dandy-btn items-center justify-center">
+              ★
+            </button>
           </div>
 
           <div class="mt-4 space-y-3 text-sm">
@@ -805,6 +815,41 @@
         </div>
       </div>
     </section>
+
+    <!-- ОКНО МАСТЕРСТВА МУЛЬТЯШКИ -->
+    <div id="mastery-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
+      <section class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-violet-300/60 bg-gradient-to-b from-[#21152f] via-[#171222] to-[#100d18] shadow-2xl">
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-[#21152f]/95 border-b border-violet-300/25">
+          <div>
+            <div class="text-[10px] uppercase tracking-[.25em] text-violet-300 font-bold">Путь мультяшки</div>
+            <h2 id="mastery-title" class="font-display text-xl sm:text-2xl font-bold text-white">✦ Мастерство</h2>
+          </div>
+          <button id="btn-close-mastery" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xl font-bold">×</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center gap-3 rounded-2xl bg-black/30 border border-violet-300/20 p-3">
+            <div id="mastery-preview" class="w-16 h-16 shrink-0 rounded-xl bg-white/5 flex items-center justify-center"></div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-violet-100">Чёрно-белый мультяшный стиль</div>
+              <p class="text-xs text-violet-200/65">Выполни все испытания, чтобы открыть винтажную модель.</p>
+            </div>
+            <div id="mastery-total" class="text-right shrink-0">
+              <div class="font-display text-xl font-bold text-white">0/0</div>
+              <div class="text-[10px] text-violet-200/60">заданий</div>
+            </div>
+          </div>
+          <div class="h-2.5 rounded-full bg-black/50 border border-violet-300/20 overflow-hidden">
+            <div id="mastery-progress-fill" class="h-full w-0 bg-gradient-to-r from-violet-500 to-fuchsia-300 transition-all duration-300"></div>
+          </div>
+          <div id="mastery-quests" class="space-y-2.5"></div>
+          <div id="mastery-reward-area" class="rounded-2xl border border-violet-300/25 bg-violet-500/10 p-4 text-center">
+            <p id="mastery-reward-text" class="text-sm text-violet-100/85">Выполняй задания в обычных партиях против бота или друга.</p>
+            <button id="btn-claim-mastery" type="button" class="hidden mt-3 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-600 border border-violet-200/70 text-white font-display font-bold shadow-lg">✦ Забрать чёрно-белый скин</button>
+            <button id="btn-toggle-mastery-skin" type="button" class="hidden mt-3 w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-white font-display font-bold">Использовать обычную модель</button>
+          </div>
+        </div>
+      </section>
+    </div>
 
     <!-- ЭНЦИКЛОПЕДИЯ ДЕБЮТОВ -->
     <section id="encyclopedia-screen" class="hidden w-full max-w-5xl flex flex-col gap-4 py-2">
@@ -1320,6 +1365,22 @@
         catch (error) { console.warn('Не удалось сохранить избранное дебютов:', error); }
       }
 
+      const MASTERY_DEFS = {
+        k: { name: 'Денди', tasks: [{ key: 'mediumWins', label: 'Выиграй 10 раз на средней сложности', goal: 10 }] },
+        gourdy: { name: 'Горди', tasks: [{ key: 'mediumWins', label: 'Выиграй 12 раз на средней сложности', goal: 12 }, { key: 'hardWins', label: 'Выиграй 3 раза на тяжёлой сложности', goal: 3 }] },
+        q: { name: 'Дайл', tasks: [{ key: 'mates', label: 'Поставь 10 матов Дайлом', goal: 10 }, { key: 'checks', label: 'Поставь 3 шаха Дайлом', goal: 3 }, { key: 'moves', label: 'Сделай 30 ходов Дайлом', goal: 30 }] },
+        b: { name: 'Шелли', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        sprout: { name: 'Спраут', tasks: [{ key: 'moves', label: 'Сделай 20 ходов', goal: 20 }, { key: 'revives', label: 'Возроди 2 союзников способностью Спраута', goal: 2 }] },
+        n: { name: 'Астро', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        bobette: { name: 'Бобетт', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        r: { name: 'Ви', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        ginger: { name: 'Джинджер', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        brusha: { name: 'Браша', tasks: [{ key: 'moves', label: 'Сделай 20 ходов', goal: 20 }, { key: 'paints', label: 'Закрась 5 клеток способностью Браши', goal: 5 }] },
+        p: { name: 'Поппи', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] },
+        gigi: { name: 'Гиги', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'spawns', label: 'Вытащи на доску 2 фигуры способностью Гиги', goal: 2 }] },
+        boxten: { name: 'Бокстен', tasks: [{ key: 'moves', label: 'Сделай 30 ходов', goal: 30 }, { key: 'captures', label: 'Захвати 8 фигур', goal: 8 }] }
+      };
+
       const rosterState = {
         ichor: 0,
         winStreak: 0, // Максимум 5; за каждую победу +2 ихора
@@ -1353,7 +1414,8 @@
         useLostTisha: false,
         useFacelessShrimpo: false,
         useLongShelly: false,
-        useTwistedPebble: false
+        useTwistedPebble: false,
+        masteries: {}
       };
 
 
@@ -1454,7 +1516,8 @@
             useLostTisha: rosterState.useLostTisha,
             useFacelessShrimpo: rosterState.useFacelessShrimpo,
             useLongShelly: rosterState.useLongShelly,
-            useTwistedPebble: rosterState.useTwistedPebble
+            useTwistedPebble: rosterState.useTwistedPebble,
+            masteries: rosterState.masteries
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
           if (saveStatusEl) {
@@ -1528,6 +1591,18 @@
             throw new Error('Некорректные настройки персонажей.');
           }
         });
+        if (data.masteries !== undefined) {
+          if (!data.masteries || typeof data.masteries !== 'object' || Array.isArray(data.masteries)) throw new Error('Некорректный прогресс мастерства.');
+          Object.entries(data.masteries).forEach(([type, progress]) => {
+            if (!MASTERY_DEFS[type] || !progress || typeof progress !== 'object' || Array.isArray(progress)) throw new Error('Некорректная запись мастерства.');
+            MASTERY_DEFS[type].tasks.forEach((task) => {
+              if (progress[task.key] !== undefined && (!Number.isInteger(progress[task.key]) || progress[task.key] < 0 || progress[task.key] > task.goal)) throw new Error('Некорректный счётчик мастерства.');
+            });
+            ['claimed', 'equipped'].forEach((key) => { if (progress[key] !== undefined && typeof progress[key] !== 'boolean') throw new Error('Некорректный статус скина мастерства.'); });
+            if (progress.equipped === true && progress.claimed !== true) throw new Error('Нельзя надеть незаработанный скин.');
+            if (progress.claimed === true && !MASTERY_DEFS[type].tasks.every((task) => (progress[task.key] || 0) >= task.goal)) throw new Error('Скин мастерства открыт до выполнения заданий.');
+          });
+        }
         return true;
       }
 
@@ -1642,6 +1717,19 @@
               if (typeof parsed.useFacelessShrimpo === 'boolean') rosterState.useFacelessShrimpo = parsed.useFacelessShrimpo;
               if (typeof parsed.useLongShelly === 'boolean') rosterState.useLongShelly = parsed.useLongShelly;
               if (typeof parsed.useTwistedPebble === 'boolean') rosterState.useTwistedPebble = parsed.useTwistedPebble;
+              if (parsed.masteries && typeof parsed.masteries === 'object' && !Array.isArray(parsed.masteries)) {
+                Object.keys(MASTERY_DEFS).forEach((type) => {
+                  const saved = parsed.masteries[type];
+                  if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return;
+                  const progress = getMasteryProgress(type);
+                  MASTERY_DEFS[type].tasks.forEach((task) => {
+                    const value = saved[task.key];
+                    if (Number.isFinite(value)) progress[task.key] = Math.max(0, Math.min(task.goal, Math.floor(value)));
+                  });
+                  progress.claimed = saved.claimed === true;
+                  progress.equipped = progress.claimed && saved.equipped === true;
+                });
+              }
               if (!Number.isFinite(parsed.saveVersion) || parsed.saveVersion < 2) {
                 rosterState.unlocked.lostTisha = false; rosterState.unlocked.facelessShrimpo = false;
                 rosterState.useLostTisha = false; rosterState.useFacelessShrimpo = false;
@@ -2625,6 +2713,92 @@
         return item.startCoords;
       }
 
+      function getMasteryProgress(type) {
+        const definition = MASTERY_DEFS[type];
+        if (!definition) return null;
+        if (!rosterState.masteries[type] || typeof rosterState.masteries[type] !== 'object') {
+          rosterState.masteries[type] = { claimed: false, equipped: false };
+        }
+        const progress = rosterState.masteries[type];
+        definition.tasks.forEach((task) => {
+          if (!Number.isFinite(progress[task.key])) progress[task.key] = 0;
+          progress[task.key] = Math.max(0, Math.min(task.goal, Math.floor(progress[task.key])));
+        });
+        progress.claimed = progress.claimed === true;
+        progress.equipped = progress.claimed && progress.equipped === true;
+        return progress;
+      }
+
+      function recordMasteryProgress(type, key, amount = 1) {
+        if (!MASTERY_DEFS[type]) return;
+        const task = MASTERY_DEFS[type].tasks.find((entry) => entry.key === key);
+        if (!task) return;
+        const progress = getMasteryProgress(type);
+        const before = progress[key];
+        progress[key] = Math.min(task.goal, before + amount);
+        if (progress[key] !== before) {
+          saveProgress();
+          const modal = document.getElementById('mastery-modal');
+          if (modal && !modal.classList.contains('hidden') && masterySelectedType === type) renderMasteryModal();
+        }
+      }
+
+      let masterySelectedType = null;
+
+      function renderMasteryModal() {
+        const type = masterySelectedType;
+        const definition = MASTERY_DEFS[type];
+        if (!definition) return;
+        const progress = getMasteryProgress(type);
+        const completed = definition.tasks.filter((task) => progress[task.key] >= task.goal).length;
+        const allDone = completed === definition.tasks.length;
+        const total = definition.tasks.length;
+        const percent = Math.round((completed / total) * 100);
+        document.getElementById('mastery-title').textContent = `✦ Мастерство: ${definition.name}`;
+        document.getElementById('mastery-preview').innerHTML = getPieceSVG({ color: 'w', type }, 'w-14 h-14');
+        document.getElementById('mastery-total').innerHTML = `<div class="font-display text-xl font-bold text-white">${completed}/${total}</div><div class="text-[10px] text-violet-200/60">заданий</div>`;
+        document.getElementById('mastery-progress-fill').style.width = `${percent}%`;
+        document.getElementById('mastery-quests').innerHTML = definition.tasks.map((task) => {
+          const value = progress[task.key];
+          const done = value >= task.goal;
+          const taskPercent = Math.round((value / task.goal) * 100);
+          return `<div class="rounded-xl border ${done ? 'border-emerald-400/35 bg-emerald-500/10' : 'border-violet-300/20 bg-black/25'} p-3">
+            <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs sm:text-sm font-semibold ${done ? 'text-emerald-200' : 'text-violet-100'}">${done ? '✓ ' : '☆ '}${task.label}</span><span class="text-xs font-bold tabular-nums ${done ? 'text-emerald-300' : 'text-violet-200'}">${value}/${task.goal}</span></div>
+            <div class="h-1.5 rounded-full bg-black/50 overflow-hidden"><div class="h-full ${done ? 'bg-emerald-400' : 'bg-violet-400'} transition-all" style="width:${taskPercent}%"></div></div>
+          </div>`;
+        }).join('');
+        const rewardText = document.getElementById('mastery-reward-text');
+        const claimBtn = document.getElementById('btn-claim-mastery');
+        const toggleBtn = document.getElementById('btn-toggle-mastery-skin');
+        claimBtn.classList.add('hidden');
+        toggleBtn.classList.add('hidden');
+        if (progress.claimed) {
+          rewardText.textContent = 'Мастерство завершено! Чёрно-белая модель открыта.';
+          toggleBtn.textContent = progress.equipped ? 'Использовать обычную модель' : 'Надеть чёрно-белую модель';
+          toggleBtn.classList.remove('hidden');
+        } else if (allDone) {
+          rewardText.textContent = 'Все испытания пройдены! Забери свою винтажную награду.';
+          claimBtn.classList.remove('hidden');
+        } else {
+          rewardText.textContent = 'Выполняй задания в обычных партиях против бота или друга. Прогресс сохраняется автоматически.';
+        }
+      }
+
+      function openMasteryModal(type) {
+        if (!MASTERY_DEFS[type]) return;
+        masterySelectedType = type;
+        renderMasteryModal();
+        const modal = document.getElementById('mastery-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeMasteryModal() {
+        const modal = document.getElementById('mastery-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
       function renderInventory() {
         const whiteList = document.getElementById('inventory-white-list');
         const blackList = document.getElementById('inventory-black-list');
@@ -2865,6 +3039,17 @@
         } else {
           document.getElementById('inv-slot-status').textContent =
             `Сейчас в основном составе занят слот «${active.role}» (${active.name}).`;
+        }
+
+        const masteryButton = document.getElementById('btn-open-mastery');
+        const hasMastery = active.color === 'w' && active.type !== 'bessie' && Boolean(MASTERY_DEFS[active.type]);
+        masteryButton.classList.toggle('hidden', !hasMastery);
+        masteryButton.classList.toggle('flex', hasMastery);
+        if (hasMastery) {
+          const masteryProgress = getMasteryProgress(active.type);
+          const masteryDone = MASTERY_DEFS[active.type].tasks.every((task) => masteryProgress[task.key] >= task.goal);
+          masteryButton.title = masteryProgress.claimed ? 'Мастерство завершено' : masteryDone ? 'Награда готова!' : 'Мастерство фигуры';
+          masteryButton.innerHTML = '★';
         }
 
         const effectiveCoords = getEffectiveStartCoords(active);
@@ -3142,7 +3327,9 @@
       }
 
       function getPieceSVG(piece, extraClass = '') {
-        const cls = `piece-svg ${extraClass}`.trim();
+        const masteryProgress = piece && piece.color === 'w' ? getMasteryProgress(piece.type) : null;
+        const monochromeClass = masteryProgress && masteryProgress.equipped ? 'mastery-monochrome' : '';
+        const cls = `piece-svg ${monochromeClass} ${extraClass}`.trim();
 
         if (piece.type === 'longShelly') {
           // Длинная Шелли: вытянутая кремовая голова-цилиндр, маленький выступ справа,
@@ -4383,6 +4570,7 @@
             const targetCell = emptySlots[0];
             state.board[targetCell.r][targetCell.c] = { color: cand.color, type: cand.type };
             state.captured.b.splice(idx, 1);
+            if (state.mode === 'friend' || (state.mode === 'bot' && state.playerFaction === 'toons')) recordMasteryProgress('sprout', 'revives');
             state.pendingRevive = null;
             reviveModal.classList.add('hidden');
             reviveModal.classList.remove('flex');
@@ -4616,6 +4804,18 @@
       function openMatchResultModal(winnerColor, reasonText) {
         state.gameOver = true;
 
+        // Мастерство короля засчитывается только за победу игрока-мультяшки
+        // над ботом; учитываем, кто именно заменял короля в этой партии.
+        if (state.mode === 'bot' && state.playerFaction === 'toons' && winnerColor === 'w') {
+          const whiteKing = state.board.flat().find((piece) => piece && piece.color === 'w' && (piece.type === 'k' || piece.type === 'gourdy'));
+          if (whiteKing && whiteKing.type === 'k' && state.difficulty === 'medium') {
+            recordMasteryProgress('k', 'mediumWins');
+          } else if (whiteKing && whiteKing.type === 'gourdy') {
+            if (state.difficulty === 'medium') recordMasteryProgress('gourdy', 'mediumWins');
+            if (state.difficulty === 'hard') recordMasteryProgress('gourdy', 'hardWins');
+          }
+        }
+
         const badgeEl = document.getElementById('match-result-badge');
         const titleEl = document.getElementById('match-result-title');
         const subEl = document.getElementById('match-result-subtitle');
@@ -4819,6 +5019,11 @@
         const moverColor = movingPiece.color;
         const enemyColor = moverColor === 'w' ? 'b' : 'w';
         const hadEnemyCapture = Boolean(simResult.capturedPiece);
+        const masteryEligible = moverColor === 'w' && (state.mode === 'friend' || (state.mode === 'bot' && state.playerFaction === 'toons'));
+        if (masteryEligible) {
+          recordMasteryProgress(movingPiece.type, 'moves');
+          if (hadEnemyCapture) recordMasteryProgress(movingPiece.type, 'captures');
+        }
 
         if (move.isAllyCapture && simResult.capturedAlly) {
           state.bessieAteAllyOnce = true;
@@ -4854,6 +5059,7 @@
           const exists = state.purpleCells.some((pt) => pt.r === move.r && pt.c === move.c);
           if (!exists) {
             state.purpleCells.push({ r: move.r, c: move.c });
+            if (masteryEligible) recordMasteryProgress('brusha', 'paints');
           }
         }
 
@@ -4919,9 +5125,11 @@
             const oppColor = state.turn === 'w' ? 'b' : 'w';
             const inCheckNow = nextKing && isSquareAttacked(state.board, nextKing.r, nextKing.c, oppColor);
             const hasMovesNow = hasAnyLegalMove(state.board, state.turn, state.castling, state.enPassant);
+            if (masteryEligible && moverColor === 'w' && inCheckNow) recordMasteryProgress(movingPiece.type, 'checks');
 
             if (!hasMovesNow) {
               if (inCheckNow) {
+                if (masteryEligible && moverColor === 'w') recordMasteryProgress(movingPiece.type, 'mates');
                 const winner = oppColor;
                 const loserName = state.turn === 'w' ? 'Мультяшкам' : 'Твистедам';
                 openMatchResultModal(winner, `Мат! Поставлен мат королю стороны «${loserName}».`);
@@ -5559,6 +5767,37 @@
         document.getElementById('inv-hint-text').classList.toggle('hidden');
       });
 
+      document.getElementById('btn-open-mastery').addEventListener('click', () => {
+        const active = FIGURE_CATALOG.find((item) => item.id === shopState.selectedInventoryId);
+        if (!active || active.color !== 'w' || active.type === 'bessie') return;
+        SoundFX.move();
+        openMasteryModal(active.type);
+      });
+      document.getElementById('btn-close-mastery').addEventListener('click', closeMasteryModal);
+      document.getElementById('mastery-modal').addEventListener('click', (event) => {
+        if (event.target.id === 'mastery-modal') closeMasteryModal();
+      });
+      document.getElementById('btn-claim-mastery').addEventListener('click', () => {
+        const definition = MASTERY_DEFS[masterySelectedType];
+        if (!definition) return;
+        const progress = getMasteryProgress(masterySelectedType);
+        if (!definition.tasks.every((task) => progress[task.key] >= task.goal) || progress.claimed) return;
+        progress.claimed = true;
+        progress.equipped = true;
+        saveProgress();
+        SoundFX.buy();
+        renderInventory();
+        renderMasteryModal();
+      });
+      document.getElementById('btn-toggle-mastery-skin').addEventListener('click', () => {
+        const progress = getMasteryProgress(masterySelectedType);
+        if (!progress || !progress.claimed) return;
+        progress.equipped = !progress.equipped;
+        saveProgress();
+        renderInventory();
+        renderMasteryModal();
+      });
+
       document.getElementById('btn-test-back-shop').addEventListener('click', () => {
         SoundFX.move();
         showScreen(shopScreen);
@@ -5691,6 +5930,7 @@
         if (prompt && prompt.pool.length > 0 && !state.board[prompt.square.r][prompt.square.c]) {
           const picked = prompt.pool[Math.floor(Math.random() * prompt.pool.length)];
           state.board[prompt.square.r][prompt.square.c] = { color: picked.color, type: picked.type };
+          if (state.mode === 'friend' || (state.mode === 'bot' && state.playerFaction === 'toons')) recordMasteryProgress('gigi', 'spawns');
           SoundFX.buy();
           statusBannerEl.textContent = `Гиги вытащила фигуру на клетку ${FILES[prompt.square.c]}${8 - prompt.square.r}!`;
         }
