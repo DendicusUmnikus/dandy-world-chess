@@ -20,7 +20,7 @@ All other developer names are fake. Don't trust them.
 
 ## Version
 
-**Current release: v2.0**
+**Current release: v2.1**
 
 ## Play the game
 
