@@ -129,6 +129,23 @@
       background: radial-gradient(circle, rgba(239, 68, 68, 0.9) 0%, rgba(185, 28, 28, 0.65) 70%, transparent 100%) !important;
     }
 
+    /* Realistic Dandy's World: лужи ихора и блэкаут */
+    .tile-ichor {
+      background-image: radial-gradient(ellipse at 48% 52%, rgba(0,0,0,.98) 0 18%, rgba(8,8,10,.94) 28%, rgba(0,0,0,.78) 44%, transparent 68%), radial-gradient(circle at 25% 28%, rgba(0,0,0,.95) 0 5%, transparent 8%), radial-gradient(circle at 76% 70%, rgba(0,0,0,.92) 0 7%, transparent 10%) !important;
+      box-shadow: inset 0 0 13px rgba(0,0,0,.9) !important;
+    }
+    .blackout-square::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,.84); z-index:1; pointer-events:none; }
+    .blackout-dot {
+      position:relative; z-index:2; width: 10px; height: 10px; border-radius: 999px; display: block;
+      background: #fde047; box-shadow: 0 0 7px 3px rgba(250,204,21,.78), 0 0 17px rgba(250,204,21,.45);
+      animation: blackoutPulse 1s ease-in-out infinite alternate;
+    }
+    @keyframes blackoutPulse { from { transform:scale(.82); opacity:.72; } to { transform:scale(1.12); opacity:1; } }
+    .blackout-overlay { position:absolute; inset:0; pointer-events:none; z-index:12; background:rgba(0,0,0,.88); border-radius:inherit; animation:blackoutFade .35s ease-out; }
+    @keyframes blackoutFade { from { opacity:0; } to { opacity:1; } }
+    .ichor-splash { animation: ichorAppear .35s ease-out; }
+    @keyframes ichorAppear { from { transform:scale(.35); opacity:.2; } to { transform:scale(1); opacity:1; } }
+
     /* Фиолетовая клякса краски Браши на клетке */
     .tile-purple-paint {
       box-shadow: inset 0 0 0 4px rgba(147, 51, 234, 0.9), inset 0 0 24px rgba(126, 34, 206, 0.85) !important;
@@ -1126,6 +1143,15 @@
           <button type="button" data-player-faction="twisteds" class="faction-choice rounded-lg border border-rose-300/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-100">Твистеды</button>
         </div>
       </div>
+      <div class="mb-3 text-left rounded-xl bg-black/30 p-3 border border-violet-400/25">
+        <label for="bot-special-mode" class="block text-xs text-violet-200 font-bold mb-1.5">Особый режим</label>
+        <select id="bot-special-mode" class="w-full rounded-lg bg-[#21152f] border border-violet-300/40 text-violet-100 text-xs p-2">
+          <option value="normal">Обычная партия</option>
+          <option value="realistic">Realistic Dandy's World</option>
+          <option value="100floor">100 этаж edition</option>
+        </select>
+        <p id="bot-special-mode-desc" class="text-[10px] leading-relaxed text-violet-200/65 mt-2">Обычная партия без случайных событий.</p>
+      </div>
       <div class="flex flex-col gap-2.5">
         <button
           type="button"
@@ -1156,6 +1182,32 @@
       >
         Отмена
       </button>
+    </div>
+  </div>
+
+  <!-- Ремонт машины во время особых режимов -->
+  <div id="match-repair-modal" class="hidden fixed inset-0 z-[90] bg-black/90 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-[#2b1b10] to-[#100b08] p-5 text-center shadow-2xl space-y-4">
+      <div class="text-3xl">⚙️</div>
+      <h2 class="font-display text-2xl font-bold text-amber-300">Почини машину!</h2>
+      <p class="text-xs text-amber-100/80">После десяти ходов генератор отключается. Поймай золотой импульс, чтобы запустить его снова.</p>
+      <div class="relative h-8 rounded-xl bg-zinc-900 border border-amber-200/30 overflow-hidden">
+        <div id="match-repair-safe" class="absolute top-0 bottom-0 bg-emerald-500/45"></div>
+        <div id="match-repair-gold" class="absolute top-0 bottom-0 bg-amber-300/80"></div>
+        <div id="match-repair-needle" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_white]"></div>
+      </div>
+      <div id="match-repair-progress" class="text-sm font-bold text-amber-100">Успешные импульсы: 0/3</div>
+      <p id="match-repair-hint" class="text-xs text-amber-200/70">Нажми кнопку, когда индикатор попадёт в золотую или зелёную зону.</p>
+      <button id="btn-match-repair-hit" type="button" class="w-full rounded-xl bg-amber-400 py-3 font-display font-bold text-[#240e02]">Поймать импульс</button>
+    </div>
+  </div>
+
+  <!-- Поздравление за прохождение 100 этаж edition -->
+  <div id="floor-clear-modal" class="hidden fixed inset-0 z-[95] bg-black/90 items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-[#21152f] p-6 text-center shadow-2xl space-y-3">
+      <div class="text-4xl">🏆</div><h2 class="font-display text-2xl font-black text-amber-300">100 этажей пройдены!</h2>
+      <p class="text-sm text-violet-100">Ты победил в самом безумном испытании. Награда: <b class="text-amber-300">150 Ихора</b>!</p>
+      <button id="btn-floor-clear-ok" type="button" class="w-full rounded-xl bg-amber-400 py-2.5 font-bold text-[#240e02]">Ура!</button>
     </div>
   </div>
 
@@ -1308,6 +1360,23 @@
             playTone(170, 'sawtooth', 0.2, 0.14, 0, 95);
             playTone(130, 'square', 0.2, 0.1, 0.08, 75);
           },
+          sparks() {
+            playTone(1450, 'sawtooth', 0.045, 0.045, 0, 620);
+            playTone(2100, 'square', 0.035, 0.025, 0.055, 900);
+            playTone(1750, 'sawtooth', 0.05, 0.035, 0.11, 700);
+          },
+          blackout() {
+            playTone(95, 'sawtooth', 0.42, 0.22, 0, 38);
+            playTone(58, 'square', 0.34, 0.12, 0.06, 28);
+          },
+          powerOn() {
+            playTone(90, 'triangle', 0.16, 0.13, 0, 220);
+            playTone(330, 'sine', 0.2, 0.1, 0.14, 660);
+          },
+          ichor() {
+            playTone(120, 'sawtooth', 0.24, 0.15, 0, 48);
+            playTone(72, 'triangle', 0.32, 0.1, 0.08, 34);
+          },
           talk(speaker) {
             if (speaker === 'gourdy') {
               playTone(230, 'triangle', 0.07, 0.1, 0, 290);
@@ -1327,6 +1396,14 @@
         difficulty: 'medium',
         playerFaction: 'toons',
         botUsePaidFigures: true,
+        specialMode: 'normal',
+        specialMovesCount: 0,
+        blackoutTurns: 0,
+        ichorCells: [],
+        ichorStunned: [],
+        ichorSideMoves: { w: 0, b: 0 },
+        repairPending: false,
+        repairCallback: null,
         board: [],
         turn: 'w',
         selected: null,
@@ -1415,7 +1492,9 @@
         useFacelessShrimpo: false,
         useLongShelly: false,
         useTwistedPebble: false,
-        masteries: {}
+        masteries: {},
+        cleared100Floor: false,
+        pending100FloorCongrats: false
       };
 
 
@@ -1517,7 +1596,9 @@
             useFacelessShrimpo: rosterState.useFacelessShrimpo,
             useLongShelly: rosterState.useLongShelly,
             useTwistedPebble: rosterState.useTwistedPebble,
-            masteries: rosterState.masteries
+            masteries: rosterState.masteries,
+            cleared100Floor: rosterState.cleared100Floor,
+            pending100FloorCongrats: rosterState.pending100FloorCongrats
           };
           window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
           if (saveStatusEl) {
@@ -1563,6 +1644,9 @@
         if (data.dailyClaimedToday !== undefined && typeof data.dailyClaimedToday !== 'boolean') {
           throw new Error('Некорректный статус ежедневной награды.');
         }
+        ['cleared100Floor', 'pending100FloorCongrats'].forEach((key) => {
+          if (data[key] !== undefined && typeof data[key] !== 'boolean') throw new Error('Некорректный статус испытания 100 этажей.');
+        });
 
         const unlockKeys = ['sprout', 'boxten', 'brusha', 'bessie', 'gigi', 'gourdy', 'bobette', 'ginger'];
         if (!data.unlocked || typeof data.unlocked !== 'object' || Array.isArray(data.unlocked)) {
@@ -1697,6 +1781,8 @@
               if (typeof parsed.dailyLastClaimMs === 'number') rosterState.dailyLastClaimMs = parsed.dailyLastClaimMs;
               if (typeof parsed.dailyDayIndex === 'number') rosterState.dailyDayIndex = Math.max(0, Math.floor(parsed.dailyDayIndex));
               if (typeof parsed.dailyClaimedToday === 'boolean') rosterState.dailyClaimedToday = parsed.dailyClaimedToday;
+              if (typeof parsed.cleared100Floor === 'boolean') rosterState.cleared100Floor = parsed.cleared100Floor;
+              if (typeof parsed.pending100FloorCongrats === 'boolean') rosterState.pending100FloorCongrats = parsed.pending100FloorCongrats;
 
               if (parsed.unlocked && typeof parsed.unlocked === 'object') {
                 ['sprout', 'boxten', 'brusha', 'bessie', 'gigi', 'gourdy', 'bobette', 'ginger', 'lostTisha', 'facelessShrimpo', 'longShelly', 'twistedPebble'].forEach((k) => {
@@ -4439,9 +4525,10 @@
         };
       }
 
-      function getLegalMoves(board, r, c, castlingState, enPassantTarget) {
+      function getLegalMoves(board, r, c, castlingState, enPassantTarget, ignoreIchorStun = false) {
         const piece = board[r][c];
         if (!piece) return [];
+        if (!ignoreIchorStun && board === state.board && isIchorStunnedAt(r, c, piece)) return [];
 
         const pseudoMoves = getPseudoLegalMoves(board, r, c, castlingState, enPassantTarget);
         const legalMoves = [];
@@ -4585,12 +4672,12 @@
         reviveModal.classList.add('flex');
       }
 
-      function hasAnyLegalMove(board, color, castlingState, enPassantTarget) {
+      function hasAnyLegalMove(board, color, castlingState, enPassantTarget, ignoreIchorStun = false) {
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
             const p = board[r][c];
             if (p && p.color === color) {
-              if (getLegalMoves(board, r, c, castlingState, enPassantTarget).length > 0) {
+              if (getLegalMoves(board, r, c, castlingState, enPassantTarget, ignoreIchorStun).length > 0) {
                 return true;
               }
             }
@@ -4734,8 +4821,88 @@
         }, 2350);
       }
 
+      let matchRepairRaf = null;
+      let matchRepairPos = 0;
+      let matchRepairDir = 1;
+      let matchRepairHits = 0;
+      let matchRepairSafe = 0;
+      let matchRepairGold = 0;
+      let matchRepairLastFrame = 0;
+
+      function openMatchRepairModal() {
+        const modal = document.getElementById('match-repair-modal');
+        matchRepairHits = 0; matchRepairPos = 0; matchRepairDir = 1; matchRepairLastFrame = performance.now();
+        matchRepairSafe = 30 + Math.random() * 45;
+        matchRepairGold = matchRepairSafe + 8 + Math.random() * 10;
+        document.getElementById('match-repair-safe').style.left = matchRepairSafe + '%';
+        document.getElementById('match-repair-safe').style.width = '28%';
+        document.getElementById('match-repair-gold').style.left = matchRepairGold + '%';
+        document.getElementById('match-repair-gold').style.width = '7%';
+        document.getElementById('match-repair-progress').textContent = 'Успешные импульсы: 0/3';
+        document.getElementById('match-repair-hint').textContent = 'Поймай импульс в золотой или зелёной зоне.';
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        const tick = (now) => {
+          if (modal.classList.contains('hidden')) { matchRepairRaf = null; return; }
+          const dt = Math.min(.05, (now - matchRepairLastFrame) / 1000); matchRepairLastFrame = now;
+          matchRepairPos += matchRepairDir * 82 * dt;
+          if (matchRepairPos >= 100) { matchRepairPos = 100; matchRepairDir = -1; }
+          if (matchRepairPos <= 0) { matchRepairPos = 0; matchRepairDir = 1; }
+          document.getElementById('match-repair-needle').style.left = `calc(${matchRepairPos}% - 2px)`;
+          matchRepairRaf = requestAnimationFrame(tick);
+        };
+        if (matchRepairRaf) cancelAnimationFrame(matchRepairRaf);
+        matchRepairRaf = requestAnimationFrame(tick);
+      }
+
+      function finishMatchRepair() {
+        const modal = document.getElementById('match-repair-modal');
+        modal.classList.add('hidden'); modal.classList.remove('flex');
+        if (matchRepairRaf) cancelAnimationFrame(matchRepairRaf); matchRepairRaf = null;
+        SoundFX.powerOn();
+        rosterState.ichor += 1;
+        rosterState.machinesRepaired += 1;
+        saveProgress();
+        statusBannerEl.textContent = 'Машина починена! +1 Ихор. Партия продолжается.';
+        renderBoard();
+        if (state.mode === 'bot' && state.turn === 'b' && !state.gameOver) {
+          state.isBotThinking = true; updateStatusUI(); setTimeout(makeBotMove, 420);
+        }
+      }
+
+      function hitMatchRepair() {
+        const inGold = matchRepairPos >= matchRepairGold && matchRepairPos <= matchRepairGold + 7;
+        const inSafe = matchRepairPos >= matchRepairSafe && matchRepairPos <= matchRepairSafe + 28;
+        if (inGold) { matchRepairHits += 2; SoundFX.buy(); document.getElementById('match-repair-hint').textContent = 'Идеально! Золотой импульс!'; }
+        else if (inSafe) { matchRepairHits += 1; SoundFX.move(); document.getElementById('match-repair-hint').textContent = 'Хорошо! Импульс пойман.'; }
+        else { SoundFX.fail(); document.getElementById('match-repair-hint').textContent = 'Мимо! Попробуй ещё раз.'; }
+        document.getElementById('match-repair-progress').textContent = `Успешные импульсы: ${Math.min(3, matchRepairHits)}/3`;
+        if (matchRepairHits >= 3) finishMatchRepair();
+      }
+
+      document.getElementById('btn-match-repair-hit').addEventListener('click', hitMatchRepair);
+      document.getElementById('btn-floor-clear-ok').addEventListener('click', () => {
+        const modal = document.getElementById('floor-clear-modal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+      });
+
       function resetMatchState() {
         state.board = createInitialBoard();
+        state.specialMovesCount = 0;
+        state.blackoutTurns = 0;
+        state.ichorCells = [];
+        state.ichorStunned = [];
+        state.ichorSideMoves = { w: 0, b: 0 };
+        state.repairPending = false;
+        if (state.specialMode === '100floor') {
+          [0, 7].forEach((row) => {
+            const pieces = state.board[row].slice();
+            for (let i = pieces.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [pieces[i], pieces[j]] = [pieces[j], pieces[i]];
+            }
+            state.board[row] = pieces;
+          });
+          state.difficulty = 'hard';
+        }
         if (state.playerFaction === 'twisteds') {
           state.board = state.board.slice().reverse().map((row) =>
             row.slice().reverse().map((piece) => piece ? { ...piece, color: piece.color === 'w' ? 'b' : 'w' } : null)
@@ -4745,7 +4912,9 @@
         state.selected = null;
         state.legalMoves = [];
         state.lastMove = null;
-        state.castling = { wK: true, wQ: true, bK: true, bQ: true };
+        state.castling = state.specialMode === '100floor'
+          ? { wK: false, wQ: false, bK: false, bQ: false }
+          : { wK: true, wQ: true, bK: true, bQ: true };
         state.enPassant = null;
         state.captured = { w: [], b: [] };
         state.purpleCells = [];
@@ -4826,6 +4995,22 @@
 
         if (state.mode === 'bot') {
           if (winnerColor === 'w') {
+            if (state.specialMode === '100floor') {
+              const firstFloorClear = !rosterState.cleared100Floor;
+              if (firstFloorClear) {
+                rosterState.ichor += 150;
+                rosterState.cleared100Floor = true;
+                rosterState.pending100FloorCongrats = true;
+                saveProgress();
+                document.getElementById('floor-clear-modal').classList.remove('hidden');
+                document.getElementById('floor-clear-modal').classList.add('flex');
+              }
+              badgeEl.textContent = '100 этажей пройдены!';
+              titleEl.textContent = 'Невероятная победа!';
+              subEl.textContent = 'Ты одолел испытание 100 этажей!';
+              rewardBox.classList.remove('hidden');
+              rewardBox.innerHTML = firstFloorClear ? '<div>+150 Ихора!</div>' : '<div>Награда за это испытание уже была получена.</div>';
+            } else {
             const rewardInfo = awardBotVictoryIchor();
             badgeEl.textContent = 'Победа над ботом!';
             badgeEl.className =
@@ -4840,6 +5025,7 @@
                   База: +${rewardInfo.baseReward} • Серия побед (${rewardInfo.streak}/5): +${rewardInfo.streakBonus}
                 </div>
               `;
+            }
             }
           } else {
             resetWinStreakOnLoss();
@@ -4881,6 +5067,51 @@
         renderList(capturedByBlackEl, state.captured.b);
       }
 
+      function isIchorStunnedAt(r, c, piece) {
+        return Boolean(piece && state.ichorStunned.some((entry) => entry.r === r && entry.c === c && entry.color === piece.color));
+      }
+
+      function spawnIchorPuddle() {
+        const empty = [];
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const alreadyIchor = state.ichorCells.some((pt) => pt.r === r && pt.c === c);
+          if (!state.board[r][c] && !alreadyIchor && !state.purpleCells.some((pt) => pt.r === r && pt.c === c)) empty.push({ r, c });
+        }
+        for (let i = empty.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1)); [empty[i], empty[j]] = [empty[j], empty[i]];
+        }
+        const freshPuddles = empty.slice(0, 6).map((pt) => ({ ...pt, life: 3 }));
+        state.ichorCells.push(...freshPuddles);
+        if (freshPuddles.length) SoundFX.ichor();
+      }
+
+      function advanceSpecialEvents(moverColor, destination) {
+        if (state.specialMode === 'normal') return;
+        state.specialMovesCount += 1;
+        state.ichorSideMoves[moverColor] = (state.ichorSideMoves[moverColor] || 0) + 1;
+        state.ichorStunned = state.ichorStunned.filter((entry) => entry.color !== moverColor || entry.releaseAt > state.ichorSideMoves[moverColor]);
+        const steppedOnIchor = Boolean(destination && state.ichorCells.some((cell) => cell.r === destination.r && cell.c === destination.c));
+        state.ichorCells = state.ichorCells.map((cell) => ({ ...cell, life: cell.life - 1 })).filter((cell) => cell.life > 0);
+        if (steppedOnIchor && !state.ichorStunned.some((entry) => entry.r === destination.r && entry.c === destination.c && entry.color === moverColor)) {
+          state.ichorStunned.push({ r: destination.r, c: destination.c, color: moverColor, releaseAt: (state.ichorSideMoves[moverColor] || 0) + 1 });
+          statusBannerEl.textContent = 'Фигура увязла в ихоре и пропустит свой следующий ход!';
+          SoundFX.ichor();
+        }
+        if (state.blackoutTurns > 0) {
+          state.blackoutTurns -= 1;
+          if (state.blackoutTurns === 0) { SoundFX.powerOn(); statusBannerEl.textContent = 'Генератор снова заработал. Свет вернулся!'; }
+        } else {
+          const blackoutChance = state.specialMode === '100floor' ? 0.48 : 0.06;
+          if (Math.random() < blackoutChance) {
+            state.blackoutTurns = 3;
+            SoundFX.sparks(); setTimeout(() => SoundFX.blackout(), 170);
+          }
+        }
+        const ichorChance = state.specialMode === '100floor' ? 0.72 : 0.08;
+        if (Math.random() < ichorChance) spawnIchorPuddle();
+        if (state.specialMovesCount % 10 === 0) state.repairPending = true;
+      }
+
       function renderBoard() {
         boardEl.innerHTML = '';
         const wKing = findKing(state.board, 'w');
@@ -4905,6 +5136,7 @@
               (piece && piece.color === 'b' && piece.type === 'k' && bInCheck);
 
             const hasPurplePaint = state.purpleCells.some((pt) => pt.r === r && pt.c === c);
+            const hasIchor = state.ichorCells.some((pt) => pt.r === r && pt.c === c);
             const trainingExpected = trainingSession && !trainingSession.complete ? trainingSession.steps[trainingSession.stepIndex] : null;
             const isTrainingPiece = Boolean(trainingExpected && trainingExpected.from.r === r && trainingExpected.from.c === c);
             const isTrainingTarget = Boolean(trainingExpected && trainingExpected.to.r === r && trainingExpected.to.c === c);
@@ -4917,6 +5149,8 @@
               'square-btn relative w-full h-full flex items-center justify-center cursor-pointer focus:outline-none',
               isLightTile ? 'tile-yellow' : 'tile-brown',
               hasPurplePaint ? 'tile-purple-paint' : '',
+              hasIchor ? 'tile-ichor' : '',
+              state.blackoutTurns > 0 ? 'blackout-square' : '',
               isSelected ? 'highlight-selected' : '',
               isLastMoveSq ? 'highlight-last-move' : '',
               isKingInCheck ? 'highlight-check' : '',
@@ -4932,12 +5166,17 @@
             btn.setAttribute('aria-label', squareName);
 
             if (piece) {
-              btn.innerHTML = getPieceSVG(piece);
-              if (isHiddenDest) {
-                const svgEl = btn.querySelector('.piece-svg');
-                if (svgEl) svgEl.style.visibility = 'hidden';
+              if (state.blackoutTurns > 0) {
+                btn.innerHTML = '<span class="blackout-dot" aria-label="Неизвестная фигура"></span>';
+              } else {
+                btn.innerHTML = getPieceSVG(piece);
+                if (isHiddenDest) {
+                  const svgEl = btn.querySelector('.piece-svg');
+                  if (svgEl) svgEl.style.visibility = 'hidden';
+                }
               }
             }
+            if (hasIchor) btn.classList.add('ichor-splash');
 
             if (legalMove && !state.isAnimatingMove) {
               const marker = document.createElement('span');
@@ -4965,8 +5204,7 @@
 
       function updateStatusUI() {
         const diffNames = { easy: 'Лёгкий', medium: 'Средний', hard: 'Тяжёлый' };
-        modeBadgeEl.textContent =
-          state.mode === 'training' ? 'Тренировка' : (state.mode === 'bot' ? `Бот (${diffNames[state.difficulty]})` : 'С другом');
+        modeBadgeEl.textContent = state.mode === 'training' ? 'Тренировка' : (state.mode === 'bot' ? (state.specialMode === 'realistic' ? 'Realistic Dandy’s World' : state.specialMode === '100floor' ? '100 этаж edition' : `Бот (${diffNames[state.difficulty]})`) : 'С другом');
 
         if (trainingSession) {
           turnIndicatorEl.textContent = trainingSession.complete ? 'Позиция завершена' : 'Твой ход';
@@ -5050,6 +5288,10 @@
         state.castling = simResult.castling;
         state.enPassant = simResult.enPassant;
         state.lastMove = { from: { r: from.r, c: from.c }, to: { r: move.r, c: move.c } };
+        if (simResult.capturedPiece) {
+          state.ichorStunned = state.ichorStunned.filter((entry) => !(entry.r === move.r && entry.c === move.c));
+        }
+        advanceSpecialEvents(moverColor, { r: move.r, c: move.c });
 
         if (simResult.capturedPiece) {
           state.captured[moverColor].push(simResult.capturedPiece);
@@ -5128,6 +5370,27 @@
             if (masteryEligible && moverColor === 'w' && inCheckNow) recordMasteryProgress(movingPiece.type, 'checks');
 
             if (!hasMovesNow) {
+              // Если все доступные ходы заблокированы только эффектом ихора,
+              // сторона пропускает ход вместо ошибочного объявления мата/пата.
+              const movesWithoutIchor = state.specialMode !== 'normal' &&
+                hasAnyLegalMove(state.board, state.turn, state.castling, state.enPassant, true);
+              if (movesWithoutIchor && !inCheckNow) {
+                statusBannerEl.textContent = 'Фигуры увязли в ихоре — сторона пропускает ход!';
+                advanceSpecialEvents(state.turn, null);
+                state.turn = oppColor;
+                renderBoard();
+                if (state.repairPending && !state.gameOver) {
+                  state.repairPending = false;
+                  openMatchRepairModal();
+                  return;
+                }
+                if (state.mode === 'bot' && state.turn === 'b' && !state.gameOver) {
+                  state.isBotThinking = true;
+                  updateStatusUI();
+                  setTimeout(makeBotMove, 420);
+                }
+                return;
+              }
               if (inCheckNow) {
                 if (masteryEligible && moverColor === 'w') recordMasteryProgress(movingPiece.type, 'mates');
                 const winner = oppColor;
@@ -5139,6 +5402,11 @@
               return;
             }
 
+            if (state.repairPending && state.specialMode !== 'normal' && !state.gameOver) {
+              state.repairPending = false;
+              openMatchRepairModal();
+              return;
+            }
             if (state.mode === 'bot' && state.turn === 'b' && !state.gameOver) {
               state.isBotThinking = true;
               updateStatusUI();
@@ -5239,6 +5507,10 @@
         }
 
         if (clickedPiece && clickedPiece.color === state.turn) {
+          if (isIchorStunnedAt(r, c, clickedPiece)) {
+            statusBannerEl.textContent = 'Эта фигура увязла в ихоре и пропускает ход!';
+            return;
+          }
           state.selected = { r, c };
           state.legalMoves = getLegalMoves(state.board, r, c, state.castling, state.enPassant);
           renderBoard();
@@ -5290,7 +5562,18 @@
           state.isBotThinking = false;
           const kingPos = findKing(state.board, 'b');
           const inCheck = kingPos && isSquareAttacked(state.board, kingPos.r, kingPos.c, 'w');
-          if (inCheck) {
+          const movesWithoutIchor = state.specialMode !== 'normal' &&
+            hasAnyLegalMove(state.board, 'b', state.castling, state.enPassant, true);
+          if (movesWithoutIchor && !inCheck) {
+            statusBannerEl.textContent = 'Фигуры бота увязли в ихоре — бот пропускает ход!';
+            advanceSpecialEvents('b', null);
+            state.turn = 'w';
+            renderBoard();
+            if (state.repairPending && !state.gameOver) {
+              state.repairPending = false;
+              openMatchRepairModal();
+            }
+          } else if (inCheck) {
             openMatchResultModal('w', 'Мат! Король Твистедов повержен.');
           } else {
             openMatchResultModal(null, 'Пат! Ничья.');
@@ -5389,11 +5672,17 @@
           showScreen(shopScreen);
           shopCatalogPanel.classList.add('hidden');
           setShopNotice('');
-          triggerShopDialogue(
-            'БУ! Испугался? Хе-хе-хе! Заглядывай в каталог за новыми мультяшками!',
-            'Счастливых праздников! Чем мы с Горди можем тебе помочь?',
-            true
-          );
+          if (rosterState.pending100FloorCongrats) {
+            triggerShopDialogue('ЧТО?! Ты прошёл 100 этажей?! ХА-ХА! Вот это мощь! Я знал, что ты справишься!', 'ПОЗДРАВЛЯЮ! Ты доказал, что можешь пройти даже самое безумное испытание. Твои 150 Ихора уже у тебя!', true);
+            rosterState.pending100FloorCongrats = false;
+            saveProgress();
+          } else {
+            triggerShopDialogue(
+              'БУ! Испугался? Хе-хе-хе! Заглядывай в каталог за новыми мультяшками!',
+              'Счастливых праздников! Чем мы с Горди можем тебе помочь?',
+              true
+            );
+          }
         });
       });
 
@@ -5842,6 +6131,14 @@
       });
 
       document.getElementById('bot-use-paid-figures').checked = state.botUsePaidFigures;
+      document.getElementById('bot-special-mode')?.addEventListener('change', (event) => {
+        const descriptions = {
+          normal: 'Обычная партия без случайных событий.',
+          realistic: 'Случайные блэкауты на 3 хода, лужи ихора и ремонт машины каждые 10 ходов.',
+          '100floor': 'Перемешанная задняя линия, почти постоянные опасности и бот на тяжёлой сложности. Награда за первую победу — 150 Ихора.'
+        };
+        document.getElementById('bot-special-mode-desc').textContent = descriptions[event.target.value] || descriptions.normal;
+      });
       document.querySelectorAll('.faction-choice').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.playerFaction = btn.dataset.playerFaction || 'toons';
@@ -5858,6 +6155,7 @@
       document.querySelectorAll('.diff-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const diff = btn.getAttribute('data-diff') || 'medium';
+          state.specialMode = document.getElementById('bot-special-mode').value || 'normal';
           difficultyModal.classList.add('hidden');
           difficultyModal.classList.remove('flex');
 
@@ -5865,7 +6163,7 @@
             trainingSession = null;
             document.getElementById('training-controls').classList.add('hidden');
             state.mode = 'bot';
-            state.difficulty = diff;
+            state.difficulty = state.specialMode === '100floor' ? 'hard' : diff;
             resetMatchState();
             showScreen(gameScreen);
             renderBoard();
@@ -5879,6 +6177,7 @@
           trainingSession = null;
           document.getElementById('training-controls').classList.add('hidden');
           state.mode = 'friend';
+          state.specialMode = 'normal';
           resetMatchState();
           showScreen(gameScreen);
           renderBoard();
