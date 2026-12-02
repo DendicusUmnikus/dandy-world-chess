@@ -154,6 +154,40 @@
       box-shadow: inset 0 0 0 4px rgba(147, 51, 234, 0.9), inset 0 0 24px rgba(126, 34, 206, 0.85) !important;
     }
 
+    /* Performance presets are opt-in and saved separately from game progress. */
+    html[data-performance="light"] .blackout-dot,
+    html[data-performance="light"] .training-target-highlight,
+    html[data-performance="light"] .animate-pulse {
+      animation: none !important;
+    }
+    html[data-performance="medium"] .blackout-dot,
+    html[data-performance="medium"] .training-target-highlight,
+    html[data-performance="medium"] .animate-pulse,
+    html[data-performance="medium"] .ichor-splash {
+      animation: none !important;
+    }
+    html[data-performance="medium"] .piece-svg,
+    html[data-performance="medium"] .moving-piece-ghost {
+      filter: none !important;
+      transition: none !important;
+    }
+    html[data-performance="full"] *,
+    html[data-performance="full"] *::before,
+    html[data-performance="full"] *::after {
+      animation: none !important;
+      transition: none !important;
+      filter: none !important;
+      box-shadow: none !important;
+      text-shadow: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+    }
+    html[data-performance="full"] .piece-svg,
+    html[data-performance="full"] .moving-piece-ghost {
+      filter: none !important;
+    }
+    .square-btn { touch-action: manipulation; }
+
     .piece-svg {
       width: 82%;
       height: 82%;
@@ -409,6 +443,18 @@
           <option value="es">Español</option>
         </select>
         <p data-i18n="languageSaved" class="mt-3 text-xs text-amber-100/55">Your language choice is saved automatically.</p>
+        <div class="mt-5 border-t border-amber-400/20 pt-4">
+          <label for="performance-select" data-i18n="performanceLabel" class="block text-sm font-semibold text-amber-100/80 mb-2">Performance optimization</label>
+          <select id="performance-select" class="w-full rounded-xl border-2 border-amber-400/50 bg-[#17110d] text-amber-50 px-4 py-3 font-semibold outline-none focus:border-amber-300">
+            <option value="off" data-i18n="performanceOff">Off (original graphics)</option>
+            <option value="light" data-i18n="performanceLight">Light optimization</option>
+            <option value="medium" data-i18n="performanceMedium">Medium optimization</option>
+            <option value="full" data-i18n="performanceFull">Full optimization</option>
+          </select>
+          <p id="performance-description" data-i18n="performanceOffDescription" class="mt-3 text-xs text-amber-100/65">Original graphics and effects. Optimization is disabled.</p>
+          <p id="performance-warning" data-i18n="performanceWarning" class="hidden mt-3 rounded-xl border border-red-500/70 bg-red-950/70 p-3 text-sm font-bold leading-relaxed text-red-100">WARNING: THIS MODE MAY HAVE A VERY UNPLEASANT EFFECT ON HOW THE GAME LOOKS! Most visual effects and animations will be disabled.</p>
+          <p data-i18n="performanceSaved" class="mt-2 text-[11px] text-amber-100/45">This setting is saved automatically and does not affect your game progress.</p>
+        </div>
       </div>
     </div>
 
@@ -4868,7 +4914,8 @@
       }
 
       function spawnBlackFlakeBurst(xPx, yPx) {
-        const flakeCount = 24;
+        const optimizationLevel = getPerformanceLevel();
+        const flakeCount = optimizationLevel === 'full' ? 0 : optimizationLevel === 'medium' ? 5 : optimizationLevel === 'light' ? 12 : 24;
         for (let i = 0; i < flakeCount; i++) {
           const flake = document.createElement('span');
           flake.className = 'black-flake';
@@ -4901,6 +4948,10 @@
       function animatePieceMove(from, move, onComplete) {
         const movingPiece = state.board[from.r][from.c];
         if (!movingPiece) {
+          onComplete();
+          return;
+        }
+        if (getPerformanceLevel() === 'full') {
           onComplete();
           return;
         }
@@ -4946,7 +4997,8 @@
         ghost.innerHTML = getPieceSVG(movingPiece);
         boardFxLayer.appendChild(ghost);
 
-        const durationMs = 240;
+        const optimizationLevel = getPerformanceLevel();
+        const durationMs = optimizationLevel === 'medium' ? 110 : optimizationLevel === 'light' ? 185 : 240;
         const startTime = performance.now();
 
         function step(now) {
@@ -5299,13 +5351,19 @@
         const bKing = findKing(state.board, 'b');
         const wInCheck = wKing && isSquareAttacked(state.board, wKing.r, wKing.c, 'b');
         const bInCheck = bKing && isSquareAttacked(state.board, bKing.r, bKing.c, 'w');
+        const legalMoveBySquare = new Map(state.legalMoves.map((move) => [move.r * 8 + move.c, move]));
+        const purpleSquareKeys = new Set(state.purpleCells.map((pt) => pt.r * 8 + pt.c));
+        const ichorSquareKeys = new Set(state.ichorCells.map((pt) => pt.r * 8 + pt.c));
+        const trainingExpected = trainingSession && !trainingSession.complete ? trainingSession.steps[trainingSession.stepIndex] : null;
+        const fragment = document.createDocumentFragment();
 
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
             const isLightTile = (r + c) % 2 === 0;
             const piece = state.board[r][c];
             const isSelected = state.selected && state.selected.r === r && state.selected.c === c;
-            const legalMove = state.legalMoves.find((m) => m.r === r && m.c === c);
+            const squareKey = r * 8 + c;
+            const legalMove = legalMoveBySquare.get(squareKey);
 
             const isLastMoveSq =
               state.lastMove &&
@@ -5316,9 +5374,8 @@
               (piece && piece.color === 'w' && (piece.type === 'k' || piece.type === 'gourdy') && wInCheck) ||
               (piece && piece.color === 'b' && piece.type === 'k' && bInCheck);
 
-            const hasPurplePaint = state.purpleCells.some((pt) => pt.r === r && pt.c === c);
-            const hasIchor = state.ichorCells.some((pt) => pt.r === r && pt.c === c);
-            const trainingExpected = trainingSession && !trainingSession.complete ? trainingSession.steps[trainingSession.stepIndex] : null;
+            const hasPurplePaint = purpleSquareKeys.has(squareKey);
+            const hasIchor = ichorSquareKeys.has(squareKey);
             const isTrainingPiece = Boolean(trainingExpected && trainingExpected.from.r === r && trainingExpected.from.c === c);
             const isTrainingTarget = Boolean(trainingExpected && trainingExpected.to.r === r && trainingExpected.to.c === c);
             const isHiddenDest =
@@ -5375,10 +5432,11 @@
             }
 
             btn.addEventListener('click', () => handleSquareClick(r, c));
-            boardEl.appendChild(btn);
+            fragment.appendChild(btn);
           }
         }
 
+        boardEl.appendChild(fragment);
         renderCaptured();
         updateStatusUI();
       }
@@ -6558,7 +6616,18 @@
           playFriend: 'Play with a Friend',
           settings: 'Settings',
           language: 'Language',
-          languageSaved: 'Your language choice is saved automatically.'
+          languageSaved: 'Your language choice is saved automatically.',
+          performanceLabel: 'Performance optimization',
+          performanceOff: 'Off (original graphics)',
+          performanceLight: 'Light optimization',
+          performanceMedium: 'Medium optimization',
+          performanceFull: 'Full optimization',
+          performanceOffDescription: 'Original graphics and effects. Optimization is disabled.',
+          performanceLightDescription: 'Reduces the most noticeable decorative effects and pulsing animations.',
+          performanceMediumDescription: 'Further reduces particles, movement animations, shadows and decorative effects.',
+          performanceFullDescription: 'Maximum performance mode. Most animations, particles, shadows and visual effects are disabled.',
+          performanceWarning: 'WARNING: THIS MODE MAY HAVE A VERY UNPLEASANT EFFECT ON HOW THE GAME LOOKS! Most visual effects and animations will be disabled.',
+          performanceSaved: 'This setting is saved automatically and does not affect your game progress.'
         },
         ru: {
           vectorEdition: 'Векторное издание',
@@ -6569,7 +6638,18 @@
           playFriend: 'Играть с другом',
           settings: 'Настройки',
           language: 'Язык',
-          languageSaved: 'Выбранный язык сохраняется автоматически.'
+          languageSaved: 'Выбранный язык сохраняется автоматически.',
+          performanceLabel: 'Оптимизация производительности',
+          performanceOff: 'Выключена (оригинальная графика)',
+          performanceLight: 'Лёгкая оптимизация',
+          performanceMedium: 'Средняя оптимизация',
+          performanceFull: 'Полная оптимизация',
+          performanceOffDescription: 'Оригинальная графика и эффекты. Оптимизация выключена.',
+          performanceLightDescription: 'Убирает самые заметные декоративные эффекты и пульсирующие анимации.',
+          performanceMediumDescription: 'Дополнительно сокращает частицы, анимации перемещения, тени и декоративные эффекты.',
+          performanceFullDescription: 'Максимальная производительность. Большинство анимаций, частиц, теней и визуальных эффектов отключено.',
+          performanceWarning: 'ПРЕДУПРЕЖДЕНИЕ: ЭТОТ РЕЖИМ МОЖЕТ ОЧЕНЬ НЕПРИЯТНО ПОВЛИЯТЬ НА ВНЕШНИЙ ВИД ИГРЫ! Большинство визуальных эффектов и анимаций будет отключено.',
+          performanceSaved: 'Настройка сохраняется автоматически и не влияет на игровой прогресс.'
         },
         es: {
           vectorEdition: 'Edición vectorial',
@@ -6580,7 +6660,18 @@
           playFriend: 'Jugar con un amigo',
           settings: 'Ajustes',
           language: 'Idioma',
-          languageSaved: 'Tu elección de idioma se guarda automáticamente.'
+          languageSaved: 'Tu elección de idioma se guarda automáticamente.',
+          performanceLabel: 'Optimización del rendimiento',
+          performanceOff: 'Desactivada (gráficos originales)',
+          performanceLight: 'Optimización ligera',
+          performanceMedium: 'Optimización media',
+          performanceFull: 'Optimización completa',
+          performanceOffDescription: 'Gráficos y efectos originales. La optimización está desactivada.',
+          performanceLightDescription: 'Reduce los efectos decorativos más visibles y las animaciones pulsantes.',
+          performanceMediumDescription: 'Reduce aún más las partículas, las animaciones de movimiento, las sombras y los efectos decorativos.',
+          performanceFullDescription: 'Rendimiento máximo. Se desactivan la mayoría de las animaciones, partículas, sombras y efectos visuales.',
+          performanceWarning: 'ADVERTENCIA: ¡ESTE MODO PUEDE AFECTAR MUY DESAGRADABLEMENTE AL ASPECTO DEL JUEGO! Se desactivará la mayoría de los efectos visuales y animaciones.',
+          performanceSaved: 'Esta opción se guarda automáticamente y no afecta al progreso.'
         }
       };
 
@@ -6738,6 +6829,44 @@
         try { localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLanguage); } catch (_) {}
       }
 
+      const PERFORMANCE_STORAGE_KEY = 'dandyWorldChessPerformance';
+      const PERFORMANCE_DESCRIPTIONS = {
+        off: 'performanceOffDescription',
+        light: 'performanceLightDescription',
+        medium: 'performanceMediumDescription',
+        full: 'performanceFullDescription'
+      };
+      let currentPerformanceLevel = 'off';
+
+      function getPerformanceLevel() {
+        return currentPerformanceLevel;
+      }
+
+      function applyPerformanceLevel(level, persist = true) {
+        const allowed = ['off', 'light', 'medium', 'full'];
+        currentPerformanceLevel = allowed.includes(level) ? level : 'off';
+        document.documentElement.dataset.performance = currentPerformanceLevel;
+        const select = document.getElementById('performance-select');
+        const description = document.getElementById('performance-description');
+        const warning = document.getElementById('performance-warning');
+        if (select) select.value = currentPerformanceLevel;
+        if (description) {
+          const key = PERFORMANCE_DESCRIPTIONS[currentPerformanceLevel];
+          const dictionary = LANGUAGE_TEXT[currentLanguage] || LANGUAGE_TEXT.en;
+          description.textContent = dictionary[key] || LANGUAGE_TEXT.en[key];
+        }
+        if (warning) warning.classList.toggle('hidden', currentPerformanceLevel !== 'full');
+        if (persist) {
+          try { localStorage.setItem(PERFORMANCE_STORAGE_KEY, currentPerformanceLevel); } catch (_) {}
+        }
+      }
+
+      function loadPerformanceLevel() {
+        let saved = 'off';
+        try { saved = localStorage.getItem(PERFORMANCE_STORAGE_KEY) || 'off'; } catch (_) {}
+        applyPerformanceLevel(saved, false);
+      }
+
       const settingsModal = document.getElementById('settings-modal');
       document.getElementById('btn-open-settings').addEventListener('click', () => {
         SoundFX.move();
@@ -6754,9 +6883,16 @@
       });
       document.getElementById('language-select').addEventListener('change', (event) => {
         applyLanguage(event.target.value);
+        applyPerformanceLevel(currentPerformanceLevel, false);
         SoundFX.move();
       });
+      document.getElementById('performance-select').addEventListener('change', (event) => {
+        applyPerformanceLevel(event.target.value);
+        SoundFX.move();
+      });
+      loadPerformanceLevel();
       applyLanguage(currentLanguage);
+      applyPerformanceLevel(currentPerformanceLevel, false);
 
       loadProgress();
       document.querySelectorAll('[data-twisted-buy]').forEach((btn) => {
