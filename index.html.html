@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dandy's World Chess</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#0e0d12] text-amber-50">
+
+  <!-- Декоративная верхняя полоса в стиле двери лифта -->
+  <div class="w-full h-3 hazard-strip shrink-0"></div>
+
+  <!-- Основной контейнер приложения -->
+  <main class="relative flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5 flex flex-col items-center justify-center">
+
+    <!-- Верхняя панель Ихора, серии побед и ежедневных наград (скрывается во время шахматной партии) -->
+    <div id="top-economy-bar" class="w-full max-w-3xl mb-3 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-2xl bg-[#181412]/90 border border-amber-400/25 text-xs">
+      <div class="flex flex-wrap items-center gap-3">
+        <div class="flex items-center gap-1.5" title="Чёрные капельки (Ихор)">
+          <svg viewBox="0 0 24 28" class="w-5 h-6 shrink-0 drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]" aria-hidden="true">
+            <path d="M12 2 C12 2 4 12.5 4 18.2 C4 22.8 7.6 26 12 26 C16.4 26 20 22.8 20 18.2 C20 12.5 12 2 12 2 Z" fill="#09090b" stroke="#52525b" stroke-width="1.6" />
+            <ellipse cx="9" cy="17" rx="1.8" ry="3.5" transform="rotate(-18 9 17)" fill="#71717a" opacity="0.65" />
+          </svg>
+          <span class="text-amber-200/80 font-medium">Ихор:</span>
+          <span id="ichor-balance-display" class="font-display font-bold text-base text-amber-300">0</span>
+        </div>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-400/30" title="Серия побед (макс. 5): +2 Ихора за каждую победу в серии">
+          <span class="text-amber-200/90 font-semibold">Серия:</span>
+          <span id="win-streak-display" class="font-display font-bold text-amber-300">0/5</span>
+          <span id="streak-bonus-preview" class="text-[11px] text-emerald-300 font-semibold">(+0)</span>
+        </div>
+
+        <button
+          id="btn-open-daily"
+          type="button"
+          class="dandy-btn px-2.5 py-1 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#240e02] font-display font-bold text-xs border border-amber-100/80 cursor-pointer flex items-center gap-1"
+        >
+          <span>Ежедневные награды</span>
+          <span id="daily-badge-dot" class="hidden w-2 h-2 rounded-full bg-red-600 animate-ping"></span>
+        </button>
+      </div>
+
+      <div class="w-full flex flex-wrap items-center justify-between gap-2">
+        <div id="save-status-text" class="text-[11px] text-emerald-300/80 font-medium">
+          Автосохранение активно
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-save" type="button"
+            class="px-3 py-1.5 rounded-xl bg-emerald-700/80 hover:bg-emerald-600 text-white text-xs font-bold border border-emerald-400/40 transition">
+            ⬇ Экспорт сохранения
+          </button>
+          <button id="btn-import-save" type="button"
+            class="px-3 py-1.5 rounded-xl bg-sky-700/80 hover:bg-sky-600 text-white text-xs font-bold border border-sky-400/40 transition">
+            ⬆ Импорт сохранения
+          </button>
+          <input id="import-save-file" type="file" accept=".json,application/json" class="hidden">
+        </div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН 1: ГЛАВНОЕ МЕНЮ -->
+    <section id="menu-screen" class="w-full max-w-xl flex flex-col items-center text-center gap-6 py-4">
+      <div class="w-full rounded-3xl border-2 border-amber-400/40 bg-gradient-to-b from-[#1b1715] to-[#120f0e] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="pointer-events-none absolute -top-10 -right-10 w-40 h-40 rounded-full bg-amber-400/10 blur-2xl"></div>
+        <div class="pointer-events-none absolute -bottom-10 -left-10 w-40 h-40 rounded-full bg-amber-700/20 blur-2xl"></div>
+
+        <div class="flex justify-center mb-3">
+          <svg viewBox="0 0 120 52" class="w-28 h-12" aria-hidden="true">
+            <rect x="6" y="8" width="108" height="36" rx="10" fill="#271206" stroke="#facc15" stroke-width="2.5" />
+            <circle cx="34" cy="26" r="10" fill="#facc15" />
+            <circle cx="31" cy="24" r="2" fill="#271206" />
+            <circle cx="37" cy="24" r="2" fill="#271206" />
+            <path d="M30 29 Q34 33 38 29" stroke="#271206" stroke-width="2" fill="none" stroke-linecap="round" />
+            <path d="M64 36 L68 18 L76 26 L84 16 L88 36 Z" fill="#fef08a" stroke="#451a03" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+        </div>
+
+        <p data-i18n="vectorEdition" class="text-xs sm:text-sm uppercase tracking-[0.28em] text-amber-300/90 font-semibold mb-1">
+          Vector Edition
+        </p>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white drop-shadow">
+          <span data-i18n="chessTitle">Chess</span>
+        </h1>
+        <div class="mt-2 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400 text-[#260f03] font-display font-bold text-base sm:text-xl shadow-md">
+          <span>Dandy world edition</span>
+        </div>
+
+        <p data-i18n="menuDescription" class="mt-4 text-sm sm:text-base text-amber-100/75 max-w-md mx-auto">
+          Visit Gordy and Bobette's shop, explore the pieces in your inventory, repair the ichor machine, or test the pieces!
+        </p>
+
+        <div class="mt-7 flex flex-col gap-3.5">
+          <button
+            id="btn-open-shop"
+            type="button"
+            class="dandy-btn w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-orange-500 via-amber-500 to-red-500 text-white font-display font-bold text-lg sm:text-xl border-2 border-amber-200/90 shadow-[0_6px_0_#7c2d12,0_12px_24px_rgba(0,0,0,0.6)] cursor-pointer flex items-center justify-center gap-2.5"
+          >
+            <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M3 9l1.5-5h15L21 9" stroke-linejoin="round" />
+              <path d="M3 9c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3c0 1.7 1.3 3 3 3s3-1.3 3-3" />
+              <path d="M5 12v8h14v-8" stroke-linejoin="round" />
+              <rect x="10" y="15" width="4" height="5" fill="rgba(255,255,255,0.35)" />
+            </svg>
+            <span data-i18n="shop">Shop</span>
+          </button>
+
+          <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <button
+              id="btn-play-bot"
+              type="button"
+              class="dandy-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-b from-amber-300 via-amber-400 to-amber-500 text-[#240e02] font-display font-bold text-lg sm:text-xl border-2 border-amber-200 shadow-[0_6px_0_#78350f,0_12px_24px_rgba(0,0,0,0.6)] cursor-pointer flex items-center justify-center gap-2.5"
+            >
+              <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2">
+                <rect x="4" y="6" width="16" height="13" rx="3" fill="#fef9c3" />
+                <circle cx="9.5" cy="12" r="1.5" fill="#240e02" />
+                <circle cx="14.5" cy="12" r="1.5" fill="#240e02" />
+                <path d="M9 16h6" stroke-linecap="round" />
+                <path d="M12 3v3" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="playBot">Play vs. Bot</span>
+            </button>
+
+            <button
+              id="btn-play-friend"
+              type="button"
+              class="dandy-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-b from-[#5c280c] to-[#361504] text-amber-200 font-display font-bold text-lg sm:text-xl border-2 border-amber-400/70 shadow-[0_6px_0_#190801,0_12px_24px_rgba(0,0,0,0.6)] cursor-pointer flex items-center justify-center gap-2.5"
+            >
+              <svg viewBox="0 0 24 24" class="w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="9" cy="8" r="3.5" fill="#facc15" />
+                <circle cx="16.5" cy="9.5" r="2.5" fill="#eab308" />
+                <path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5" stroke-linecap="round" />
+                <path d="M14.5 19c.3-2 2-3.5 4.2-3.5 1.8 0 3.3 1 3.8 2.8" stroke-linecap="round" />
+              </svg>
+              <span data-i18n="playFriend">Play with a Friend</span>
+            </button>
+          </div>
+
+          <div class="flex justify-end">
+            <button id="btn-open-settings" type="button" aria-label="Settings" title="Settings"
+              class="dandy-btn settings-gear-button w-12 h-12 shrink-0 p-0 rounded-xl bg-gradient-to-b from-slate-700 to-slate-900 text-amber-200 border-2 border-amber-400/60 shadow-[0_4px_0_#111827,0_8px_16px_rgba(0,0,0,0.5)] flex items-center justify-center leading-none"
+              data-i18n-title="settings">
+              <svg viewBox="0 0 24 24" class="block w-6 h-6 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10 2.75h4l.55 2.1a7.6 7.6 0 0 1 1.45.84l2.05-.7 2 3.46-1.5 1.57a7.6 7.6 0 0 1 0 1.96l1.5 1.57-2 3.46-2.05-.7a7.6 7.6 0 0 1-1.45.84L14 21.25h-4l-.55-2.1a7.6 7.6 0 0 1-1.45-.84l-2.05.7-2-3.46 1.5-1.57a7.6 7.6 0 0 1 0-1.96l-1.5-1.57 2-3.46 2.05.7a7.6 7.6 0 0 1 1.45-.84L10 2.75Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="w-full h-5 rounded-xl hazard-strip border border-amber-300/30"></div>
+    </section>
+
+
+    <!-- LANGUAGE SETTINGS -->
+    <div id="settings-modal" class="hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-sm items-center justify-center p-4">
+      <div class="w-full max-w-sm rounded-3xl border-2 border-amber-400/60 bg-gradient-to-b from-[#24170f] to-[#100d0b] p-6 shadow-2xl">
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <h2 data-i18n="settings" class="font-display text-2xl font-bold text-amber-200">Settings</h2>
+          <button id="btn-close-settings" type="button" aria-label="Close settings"
+            class="w-9 h-9 rounded-lg border border-amber-400/40 bg-black/30 text-amber-100 text-xl">×</button>
+        </div>
+        <label for="language-select" data-i18n="language" class="block text-sm font-semibold text-amber-100/80 mb-2">Language</label>
+        <select id="language-select" class="w-full rounded-xl border-2 border-amber-400/50 bg-[#17110d] text-amber-50 px-4 py-3 font-semibold outline-none focus:border-amber-300">
+          <option value="en">English</option>
+          <option value="ru">Русский</option>
+          <option value="es">Español</option>
+        </select>
+        <p data-i18n="languageSaved" class="mt-3 text-xs text-amber-100/55">Your language choice is saved automatically.</p>
+        <div class="mt-5 border-t border-amber-400/20 pt-4">
+          <label for="performance-select" data-i18n="performanceLabel" class="block text-sm font-semibold text-amber-100/80 mb-2">Performance optimization</label>
+          <select id="performance-select" class="w-full rounded-xl border-2 border-amber-400/50 bg-[#17110d] text-amber-50 px-4 py-3 font-semibold outline-none focus:border-amber-300">
+            <option value="off" data-i18n="performanceOff">Off (original graphics)</option>
+            <option value="light" data-i18n="performanceLight">Light optimization</option>
+            <option value="medium" data-i18n="performanceMedium">Medium optimization</option>
+            <option value="full" data-i18n="performanceFull">Full optimization</option>
+          </select>
+          <p id="performance-description" data-i18n="performanceOffDescription" class="mt-3 text-xs text-amber-100/65">Original graphics and effects. Optimization is disabled.</p>
+          <p id="performance-warning" data-i18n="performanceWarning" class="hidden mt-3 rounded-xl border border-red-500/70 bg-red-950/70 p-3 text-sm font-bold leading-relaxed text-red-100">WARNING: THIS MODE MAY HAVE A VERY UNPLEASANT EFFECT ON HOW THE GAME LOOKS! Most visual effects and animations will be disabled.</p>
+          <p data-i18n="performanceSaved" class="mt-2 text-[11px] text-amber-100/45">This setting is saved automatically and does not affect your game progress.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЭКРАН МАГАЗИНА -->
+    <section id="shop-screen" class="hidden w-full max-w-3xl flex flex-col items-center gap-4 py-2">
+      <div class="w-full flex items-center justify-between bg-[#181412]/95 border border-amber-400/30 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2">
+          <span class="px-3 py-1 rounded-xl bg-gradient-to-r from-orange-500 to-red-500 text-white font-display font-bold text-xs sm:text-sm">
+            Лавка Dandy World
+          </span>
+          <span class="text-xs sm:text-sm text-amber-200/80 hidden sm:inline">Горди и Бобетт • Делайла и Десса</span>
+        </div>
+        <button
+          id="btn-shop-back-menu"
+          type="button"
+          class="dandy-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-[#240e02] text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          В меню
+        </button>
+      </div>
+
+      <div id="shop-dialogue-area" class="w-full min-h-[86px] flex flex-col sm:flex-row gap-2.5 items-stretch justify-center"></div>
+
+      <div id="shop-main-stall" class="w-full rounded-3xl border-2 border-amber-400/45 bg-gradient-to-b from-[#1f1816] via-[#171210] to-[#100c0a] pt-4 px-4 pb-6 shadow-2xl relative overflow-hidden">
+        <div class="relative w-full max-w-md mx-auto flex items-end justify-between px-2 sm:px-6 pt-2">
+          <!-- Бобетт -->
+          <button
+            id="btn-talk-bobette"
+            type="button"
+            title="Поговорить с Бобетт"
+            class="group relative w-32 h-36 sm:w-40 sm:h-44 flex items-end justify-center translate-y-4 cursor-pointer focus:outline-none"
+          >
+            <svg viewBox="0 0 140 160" class="w-full h-full drop-shadow-[0_8px_14px_rgba(0,0,0,0.75)] transition-transform group-hover:scale-105" aria-label="Бобетт">
+              <rect x="86" y="12" width="22" height="12" rx="4" transform="rotate(34 86 12)" fill="#e2e8f0" stroke="#18181b" stroke-width="3" />
+              <path d="M96 14 C104 4 114 8 106 18" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" />
+              <circle cx="70" cy="58" r="44" fill="#ef4444" stroke="#18181b" stroke-width="3.5" />
+              <path d="M29 46 Q48 39 70 46 Q92 53 111 46" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <path d="M31 74 Q50 81 70 74 Q90 67 109 74" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round" />
+              <circle cx="53" cy="56" r="13" fill="#ffffff" stroke="#18181b" stroke-width="3" />
+              <circle cx="55" cy="56" r="8" fill="#18181b" />
+              <path d="M42 46 L38 42 M40 52 L35 50" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+              <circle cx="87" cy="56" r="13" fill="#ffffff" stroke="#18181b" stroke-width="3" />
+              <circle cx="85" cy="56" r="8" fill="#18181b" />
+              <path d="M98 46 L102 42 M100 52 L105 50" stroke="#18181b" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M62 72 Q70 81 78 72" fill="none" stroke="#18181b" stroke-width="3" stroke-linecap="round" />
+              <path d="M34 102 L106 102 L114 156 L26 156 Z" fill="#16a34a" stroke="#18181b" stroke-width="3.5" stroke-linejoin="round" />
+              <path d="M70 116 V136 M60 126 H80 M63 119 L77 133 M77 119 L63 133" stroke="#14532d" stroke-width="2.8" stroke-linecap="round" />
+              <rect x="38" y="96" width="64" height="15" rx="7.5" fill="#f8fafc" stroke="#18181b" stroke-width="3" />
+              <circle cx="52" cy="103" r="2" fill="#4ade80" />
+              <circle cx="70" cy="104" r="2" fill="#4ade80" />
+              <circle cx="88" cy="103" r="2" fill="#4ade80" />
+              <path d="M34 110 L14 122" stroke="#16a34a" stroke-width="14" stroke-linecap="round" />
+              <circle cx="12" cy="123" r="7" fill="#ef4444" stroke="#18181b" stroke-width="2.5" />
+              <path d="M106 110 L126 122" stroke="#16a34a" stroke-width="14" stroke-linecap="round" />
+              <circle cx="128" cy="123" r="7" fill="#ef4444" stroke="#18181b" stroke-width="2.5" />
+            </svg>
+          </button>
+
+          <!-- Горди -->
+          <button
+            id="btn-talk-gourdy"
+            type="button"
+            title="Поговорить с Горди"
+            class="group relative w-32 h-36 sm:w-40 sm:h-44 flex items-end justify-center z-20 translate-y-3 cursor-pointer focus:outline-none"
+          >
+            <svg viewBox="0 0 140 160" class="w-full h-full drop-shadow-[0_10px_14px_rgba(0,0,0,0.85)] transition-transform group-hover:scale-105" aria-label="Горди">
+              <path d="M66 26 C62 14 54 10 50 14 C46 18 54 26 60 28" fill="#78350f" stroke="#18181b" stroke-width="3" stroke-linejoin="round" />
+              <path d="M70 24 C78 12 94 12 96 20 C90 24 82 22 76 28" fill="#65a30d" stroke="#18181b" stroke-width="2.8" stroke-linejoin="round" />
+              <path d="M96 132 C116 132 122 114 110 110 C100 107 98 124 114 134 C122 139 128 138 132 135" fill="none" stroke="#4d7c0f" stroke-width="4" stroke-linecap="round" />
+              <ellipse cx="133" cy="134" rx="6" ry="3.5" fill="#84cc16" stroke="#18181b" stroke-width="2" />
+              <rect x="52" y="96" width="36" height="34" rx="14" fill="#f97316" stroke="#18181b" stroke-width="3.2" />
+              <rect x="54" y="126" width="12" height="26" rx="6" fill="#65a30d" stroke="#18181b" stroke-width="3" />
+              <rect x="74" y="126" width="12" height="26" rx="6" fill="#4d7c0f" stroke="#18181b" stroke-width="3" />
+              <path d="M32 52 C32 28 108 28 108 52 C112 78 96 98 70 98 C44 98 28 78 32 52 Z" fill="#f97316" stroke="#18181b" stroke-width="3.5" />
+              <path d="M38 40 Q54 46 70 40 Q86 46 102 40" fill="none" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round" />
+              <circle cx="53" cy="64" r="14" fill="#09090b" />
+              <circle cx="54" cy="64" r="8" fill="#ffffff" />
+              <circle cx="87" cy="64" r="14" fill="#09090b" />
+              <circle cx="86" cy="64" r="8" fill="#ffffff" />
+              <path d="M58 82 L63 86 L67 83 L73 83 L77 86 L82 82" fill="none" stroke="#18181b" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="34" cy="108" r="11" fill="#f97316" stroke="#18181b" stroke-width="3" />
+              <polygon points="23,104 16,101 22,110" fill="#84cc16" stroke="#18181b" stroke-width="2" />
+              <polygon points="23,111 16,115 24,116" fill="#84cc16" stroke="#18181b" stroke-width="2" />
+              <circle cx="106" cy="108" r="11" fill="#f97316" stroke="#18181b" stroke-width="3" />
+              <polygon points="117,104 124,101 118,110" fill="#84cc16" stroke="#18181b" stroke-width="2" />
+              <polygon points="117,111 124,115 116,116" fill="#84cc16" stroke="#18181b" stroke-width="2" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="relative z-10 w-full max-w-md mx-auto rounded-2xl border-4 border-[#8c6239] bg-gradient-to-b from-[#3d2514] via-[#2b180c] to-[#1d1007] shadow-[0_14px_30px_rgba(0,0,0,0.85)] overflow-hidden">
+          <div class="w-full h-3.5 bg-[#a47549] border-b-2 border-[#5c3a1e]"></div>
+
+          <div class="p-4 sm:p-5 flex flex-col gap-3.5">
+            <button
+              id="btn-shop-catalog"
+              type="button"
+              class="dandy-btn w-full py-3.5 px-5 rounded-2xl bg-[#09090b] hover:bg-[#141418] text-amber-100 font-display font-bold text-lg sm:text-xl border-2 border-zinc-700 shadow-[0_6px_0_#000000,0_10px_20px_rgba(0,0,0,0.75)] cursor-pointer flex items-center justify-center gap-3"
+            >
+              <span class="w-3 h-3 rounded-full bg-orange-400 animate-pulse"></span>
+              <span>Магазин фигур</span>
+              <span class="text-xs font-sans font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/35">
+                Цены в Ихоре
+              </span>
+            </button>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <button
+                id="btn-shop-test"
+                type="button"
+                class="dandy-btn py-3 px-2.5 rounded-2xl bg-gradient-to-b from-zinc-500 to-zinc-600 hover:from-zinc-400 hover:to-zinc-500 border-2 border-zinc-300/70 shadow-[0_5px_0_#27272a] cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+              >
+                <span class="font-display font-black text-xl sm:text-2xl text-red-600 drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]">
+                  1
+                </span>
+                <span class="font-display font-bold text-xs sm:text-sm text-white">
+                  Тест
+                </span>
+              </button>
+
+              <button
+                id="btn-shop-inventory"
+                type="button"
+                class="dandy-btn py-3 px-2.5 rounded-2xl bg-gradient-to-b from-zinc-500 to-zinc-600 hover:from-zinc-400 hover:to-zinc-500 border-2 border-zinc-300/70 shadow-[0_5px_0_#27272a] cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+              >
+                <span class="font-display font-black text-xl sm:text-2xl text-red-600 drop-shadow-[0_1px_1px_rgba(0,0,0,0.9)]">
+                  2
+                </span>
+                <span class="font-display font-bold text-xs sm:text-sm text-white">
+                  Инвентарь
+                </span>
+              </button>
+
+              <button
+                id="btn-shop-work"
+                type="button"
+                class="dandy-btn py-3 px-2.5 rounded-2xl bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 border-2 border-amber-200/80 shadow-[0_5px_0_#7c2d12] cursor-pointer flex items-center justify-center gap-1.5 sm:gap-2"
+              >
+                <span class="font-display font-black text-xl sm:text-2xl text-[#240e02]">
+                  3
+                </span>
+                <span class="font-display font-bold text-xs sm:text-sm text-white drop-shadow">
+                  Работа
+                </span>
+              </button>
+            </div>
+            <div class="flex justify-end pt-1">
+              <button id="btn-switch-delaila-shop" type="button" aria-label="Перейти в лавку Делайлы" title="Лавка Делайлы и Дессы"
+                class="dandy-btn w-9 h-8 rounded-xl bg-gradient-to-b from-violet-500 to-indigo-700 hover:from-violet-400 hover:to-indigo-600 border border-violet-200/70 text-white font-black text-lg shadow-[0_3px_0_#312e81] cursor-pointer flex items-center justify-center">
+                ›
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shop-delaila-dialogue-area" class="hidden w-full min-h-[86px] flex flex-col sm:flex-row gap-2.5 items-stretch justify-center"></div>
+
+      <div id="shop-delaila-stall" class="hidden w-full rounded-3xl border-2 border-violet-300/45 bg-gradient-to-b from-[#242033] via-[#191626] to-[#100e18] pt-4 px-4 pb-6 shadow-2xl relative overflow-hidden">
+        <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image:radial-gradient(#c4b5fd 1px,transparent 1px);background-size:18px 18px"></div>
+        <div class="relative w-full max-w-xl mx-auto h-[310px] sm:h-[360px]">
+          <div class="absolute left-1 top-4 sm:left-4 w-24 sm:w-32 h-24 sm:h-32 rounded-xl border-4 border-[#8b6a9c] bg-gradient-to-b from-[#c4b5fd] to-[#6d5b86] shadow-xl">
+            <div class="absolute -top-3 left-2 right-2 h-4 rounded-md bg-[#d8b4fe] border-2 border-[#5b426f]"></div>
+            <div class="absolute top-5 left-2 right-2 h-1 bg-[#e9d5ff]/60"></div>
+            <div class="absolute bottom-3 left-2 right-2 h-1 bg-[#e9d5ff]/60"></div>
+            <svg viewBox="0 0 254 514" class="absolute -top-3 left-1/2 -translate-x-1/2 w-14 sm:w-20 h-28 sm:h-36 drop-shadow-lg" aria-label="Десса сидит на полке">
+              <path d="M75 100 L90 4 L105 100" fill="#242424" stroke="#080808" stroke-width="5"/>
+              <rect x="49" y="90" width="145" height="155" rx="8" fill="#b9d0d0" stroke="#101820" stroke-width="8"/>
+              <path d="M58 108 Q120 84 186 108" fill="none" stroke="#829b9b" stroke-width="7"/>
+              <ellipse cx="92" cy="157" rx="25" ry="34" fill="white" stroke="#111" stroke-width="5"/>
+              <ellipse cx="151" cy="157" rx="25" ry="34" fill="white" stroke="#111" stroke-width="5"/>
+              <ellipse cx="94" cy="160" rx="15" ry="24" fill="#050505"/>
+              <ellipse cx="149" cy="160" rx="15" ry="24" fill="#050505"/>
+              <path d="M83 198 Q120 229 161 195 Q144 248 105 232 Z" fill="white" stroke="#111" stroke-width="5"/>
+              <path d="M188 115 Q215 100 219 125 L219 142 L190 145" fill="#ef4444"/>
+              <path d="M194 158 L222 158" stroke="#84cc16" stroke-width="13"/>
+              <path d="M194 185 L222 185" stroke="#8b5cf6" stroke-width="13"/>
+              <path d="M80 247 L80 365 L170 365 L170 247" fill="#20282a" stroke="#080808" stroke-width="8"/>
+              <path d="M91 365 L79 455 Q61 493 91 498 L126 498 L133 365" fill="#151515" stroke="#080808" stroke-width="8"/>
+              <path d="M133 365 L144 455 Q132 493 165 498 L198 498 Q213 480 185 455 L169 365" fill="#151515" stroke="#080808" stroke-width="8"/>
+              <path d="M56 265 Q10 240 8 270 Q27 301 75 295" fill="#b9d0d0" stroke="#101820" stroke-width="8"/>
+              <path d="M176 265 Q222 238 241 264 Q226 299 179 295" fill="#b9d0d0" stroke="#101820" stroke-width="8"/>
+            </svg>
+          </div>
+          <div class="absolute right-0 top-0 w-36 sm:w-48 h-56 sm:h-64">
+            <svg viewBox="0 0 260 330" class="w-full h-full drop-shadow-[0_10px_12px_rgba(0,0,0,0.65)]" aria-label="Делайла стоит за прилавком">
+              <path d="M69 68 Q59 5 133 8 Q205 10 198 88 L203 210 L56 210 Z" fill="#4a2926" stroke="#171014" stroke-width="6"/>
+              <path d="M78 56 Q85 18 135 20 Q183 17 190 63 L184 126 L76 126 Z" fill="#9b6255" stroke="#241617" stroke-width="5"/>
+              <path d="M77 72 Q125 90 186 69 L186 109 Q130 125 76 108 Z" fill="#24171b"/>
+              <path d="M88 115 Q130 140 172 114 L168 139 Q130 158 92 137 Z" fill="#f8d7d2" stroke="#28191a" stroke-width="4"/>
+              <path d="M105 128 L114 137 L123 128 L132 137 L142 128 L151 137" fill="none" stroke="#251719" stroke-width="4"/>
+              <path d="M78 151 Q42 155 33 205 L44 242 L94 226 L111 180" fill="#f4b7c8" stroke="#27191d" stroke-width="6"/>
+              <path d="M170 151 Q214 154 229 202 L208 232 L165 206 L151 177" fill="#f4b7c8" stroke="#27191d" stroke-width="6"/>
+              <path d="M94 145 Q130 160 167 145 L183 255 L76 255 Z" fill="#f4b7c8" stroke="#27191d" stroke-width="6"/>
+              <path d="M101 158 L156 158 L168 240 L88 240 Z" fill="#f8d9df" opacity=".8"/>
+              <path d="M105 242 L103 289 L126 289 L132 242" fill="#b58a54" stroke="#28191d" stroke-width="5"/>
+              <path d="M132 242 L133 289 L157 289 L155 242" fill="#a8a34c" stroke="#28191d" stroke-width="5"/>
+              <ellipse cx="32" cy="221" rx="22" ry="25" fill="#17131a" stroke="#080808" stroke-width="5"/>
+              <ellipse cx="219" cy="215" rx="19" ry="14" fill="#b8e9ed" stroke="#24191b" stroke-width="5"/>
+              <path d="M0 278 L260 278 L260 330 L0 330 Z" fill="#8a5937" stroke="#3b241b" stroke-width="7"/>
+              <path d="M0 278 L260 278 L260 293 L0 293 Z" fill="#bd8958" stroke="#3b241b" stroke-width="5"/>
+            </svg>
+          </div>
+          <div class="absolute left-1/2 -translate-x-1/2 bottom-2 w-4/5 sm:w-3/4 h-20 rounded-t-2xl border-4 border-[#6b493d] bg-gradient-to-b from-[#bd8958] to-[#70442e] shadow-2xl">
+            <div class="absolute -top-3 left-0 right-0 h-4 bg-[#d4a373] border-2 border-[#6b493d] rounded"></div>
+            <div class="absolute inset-x-5 top-6 h-1 bg-[#e8bd91]/40"></div>
+            <div class="absolute inset-x-5 top-10 h-1 bg-[#e8bd91]/30"></div>
+          </div>
+          <div class="absolute bottom-0 left-1/2 -translate-x-1/2 text-[10px] sm:text-xs font-bold tracking-[.25em] text-violet-200/80">ЛАВКА ДЕЛАЙЛЫ</div>
+        </div>
+        <div class="relative z-10 flex justify-center">
+          <button id="btn-switch-main-shop" type="button" class="dandy-btn px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 border border-amber-200/70 text-white text-xs font-bold shadow-[0_4px_0_#7c2d12] cursor-pointer">← Вернуться к Горди и Бобетт</button>
+        </div>
+      </div>
+
+      <div id="twisted-stall" class="w-full rounded-3xl border-2 border-rose-500/45 bg-gradient-to-b from-[#241015] to-[#100b10] p-4 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-lg font-bold text-rose-300">Прилавок Твистедов</h3>
+            <p class="text-xs text-rose-100/70">Четыре тёмные фигуры — каждая за Ихор</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-twisted-inventory" type="button" class="dandy-btn rounded-xl bg-rose-500/25 border border-rose-300/50 px-3 py-2 text-xs font-bold text-rose-100">Инвентарь</button>
+            <button id="btn-twisted-shop" type="button" class="dandy-btn rounded-xl bg-rose-500 px-3 py-2 text-xs font-bold text-white">Магазин Твистедов</button>
+          </div>
+        </div>
+        <div id="twisted-shop-panel" class="hidden mt-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Безликий Шримпо</b><p class="text-[11px] text-rose-100/70">Заменяет пешки c7 и g7 • шаг вокруг, кроме назад</p><span class="text-xs text-amber-300 font-bold">15 Ихора</span></div><button data-twisted-buy="facelessShrimpo" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Потерянная Тиша</b><p class="text-[11px] text-rose-100/70">Заменяет слона f8 • ровно 2 клетки по прямой</p><span class="text-xs text-amber-300 font-bold">20 Ихора</span></div><button data-twisted-buy="lostTisha" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Длинная Шелли</b><p class="text-[11px] text-rose-100/70">Заменяет обе ладьи • вертикальный проход и прыжки</p><span class="text-xs text-amber-300 font-bold">25 Ихора</span></div><button data-twisted-buy="longShelly" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+            <div class="rounded-2xl bg-black/30 border border-rose-300/20 p-3 flex items-center gap-3"><div class="w-16 h-16 shrink-0"></div><div class="min-w-0"><b class="text-sm text-white">Твистед Пеббл</b><p class="text-[11px] text-rose-100/70">Заменяет одну ладью • как ладья и прыжки на 16 клеток вокруг</p><span class="text-xs text-amber-300 font-bold">30 Ихора</span></div><button data-twisted-buy="twistedPebble" class="ml-auto rounded-lg bg-rose-600/30 border border-rose-300/40 px-2 py-1 text-xs text-rose-100">Купить</button></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shop-catalog-panel" class="hidden w-full rounded-3xl border-2 border-zinc-700 bg-[#111115] p-5 shadow-2xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-amber-300">Витрина мультяшек</h3>
+            <p class="text-xs text-zinc-400">Покупай фигуры за Ихор. Нажми на купленную фигуру, чтобы перейти в Инвентарь.</p>
+          </div>
+          <button
+            id="btn-close-catalog"
+            type="button"
+            class="px-3 py-1 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold cursor-pointer"
+          >
+            Скрыть
+          </button>
+        </div>
+        <div id="shop-notice-banner" class="hidden mb-3 rounded-xl px-3.5 py-2 text-xs font-semibold"></div>
+        <div id="shop-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3"></div>
+      </div>
+    </section>
+
+
+<section id="gift-game-screen" class="hidden w-full max-w-3xl flex flex-col gap-3 py-2">
+ <header class="rounded-2xl border-2 border-amber-300/50 bg-gradient-to-r from-red-950 via-emerald-950 to-red-950 p-3"><div class="flex justify-between gap-2"><div><h2 id="gift-title" class="text-xl font-black text-amber-100">🎁 Подарочная мастерская Бобетт</h2><p id="gift-subtitle" class="text-xs text-white/80">Собери 10 подарков!</p></div><div class="text-center rounded-xl bg-black/30 p-2"><b id="gift-progress">0 / 10</b><div id="gift-timer" class="text-xs">0.0 c</div></div></div></header>
+ <div id="gift-tutorial" class="rounded-xl bg-sky-950 border border-sky-300/40 p-3 text-sm text-white"><b>Как играть:</b> выбери игрушку сверху, коробку посередине и наклейку с именем снизу. Затем упакуй подарок. Сделай 10 заказов как можно быстрее! <button id="gift-tutorial-close" class="block mt-2 rounded-lg bg-sky-200 text-sky-950 px-3 py-1 font-bold">Понятно!</button></div>
+ <div class="gift-note flex justify-between items-center"><div><small class="text-amber-200">СЛЕДУЮЩАЯ ЗАПИСКА</small><div id="gift-order" class="font-black text-white">Браслет • синяя коробка • Поппи</div></div><span class="text-3xl">📝</span></div>
+ <div><b class="text-xs text-amber-100">1. ИГРУШКИ — ВЕРХНИЙ КОНВЕЙЕР</b><div class="gift-belt"><div id="gift-toys" class="gift-belt-items"></div></div></div>
+ <div><b class="text-xs text-amber-100">2. УПАКОВКА — СРЕДНИЙ КОНВЕЙЕР</b><div class="gift-belt"><div id="gift-boxes" class="gift-belt-items"></div></div></div>
+ <div><b class="text-xs text-amber-100">3. ИМЕНА — НИЖНИЙ КОНВЕЙЕР</b><div class="gift-belt"><div id="gift-names" class="gift-belt-items"></div></div></div>
+ <div class="rounded-2xl border-4 border-[#9a6b3b] bg-gradient-to-b from-[#b88956] to-[#70451f] p-3"><b class="block text-center text-amber-50 mb-2">СТОЛ УПАКОВКИ</b><div class="grid grid-cols-3 gap-2"><div id="gift-slot-toy" class="gift-slot">🧸 Игрушка</div><div id="gift-slot-box" class="gift-slot">📦 Коробка</div><div id="gift-slot-name" class="gift-slot">🏷️ Имя</div></div><div class="mt-3 flex flex-wrap items-center justify-between gap-2"><div class="flex items-center gap-2"><button id="gift-slower" class="rounded-lg bg-sky-900 px-3 py-2 text-xs font-bold text-white">− Медленнее</button><span id="gift-speed" class="text-xs font-bold text-white">x1</span><button id="gift-faster" class="rounded-lg bg-sky-700 px-3 py-2 text-xs font-bold text-white">+ Быстрее</button></div><button id="gift-pack" class="rounded-xl bg-amber-300 px-4 py-2.5 font-black text-amber-950">Упаковать подарок!</button></div><p id="gift-feedback" class="mt-3 text-center text-xs font-bold text-white">Выбери три детали.</p></div>
+ <button id="gift-exit" class="self-center rounded-xl bg-black/40 px-4 py-2 text-xs text-white">Выйти из мастерской</button>
+</section>
+
+    <!-- ЭКРАН РАБОТЫ: РЕМОНТ МАШИНЫ ИХОРА (ВЕНТИЛЬ + СКИЛЛЧЕК) -->
+    <section id="work-screen" class="hidden w-full max-w-2xl flex flex-col items-center gap-4 py-2">
+      <div class="w-full flex items-center justify-between bg-[#181412]/95 border border-amber-400/30 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-xl bg-amber-500 text-[#240e02] font-display font-black text-sm">3</span>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-amber-200">Работа • Машина Ихора</h2>
+        </div>
+        <button
+          id="btn-work-back-shop"
+          type="button"
+          class="dandy-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-[#240e02] text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Назад в магазин
+        </button>
+      </div>
+
+      <div class="w-full rounded-3xl border-2 border-amber-400/45 bg-gradient-to-b from-[#1e1714] via-[#151110] to-[#0f0c0b] p-5 sm:p-6 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="font-display text-xl sm:text-2xl font-bold text-white">Экстрактор Ихора</h3>
+            <p class="text-xs sm:text-sm text-amber-100/75">
+              Крути вентиль, чтобы качать чёрный ихор, и попадай в зону при скиллчеке! За починенную машину: <strong class="text-amber-300">+1 Ихор</strong>.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/50 border border-amber-400/30">
+            <span id="machine-lamp" class="w-3 h-3 rounded-full bg-red-500 shadow-[0_0_10px_#ef4444]"></span>
+            <span id="machine-lamp-text" class="text-xs font-bold text-red-300">В работе</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center rounded-2xl bg-black/40 border border-amber-400/20 p-4">
+          <div class="sm:col-span-7 space-y-2">
+            <div class="flex justify-between text-xs font-bold">
+              <span class="text-amber-200/85">Заполнение машины Ихором:</span>
+              <span id="machine-progress-percent" class="text-amber-300">0%</span>
+            </div>
+            <div class="w-full h-7 rounded-xl bg-[#09090b] border-2 border-zinc-700 overflow-hidden relative shadow-inner">
+              <div
+                id="machine-ichor-fill"
+                class="h-full w-0 bg-gradient-to-r from-zinc-900 via-zinc-800 to-purple-950 transition-all duration-150 relative"
+              >
+                <div class="absolute right-0 top-0 bottom-0 w-1.5 bg-amber-400/70"></div>
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center text-[11px] font-bold text-white/85 pointer-events-none">
+                Чёрный Ихор
+              </div>
+            </div>
+            <p id="work-status-message" class="text-xs text-amber-100/80 min-h-[32px]">
+              Нажми «Вентиль», чтобы начать подачу ихора в машину.
+            </p>
+          </div>
+
+          <div class="sm:col-span-5 flex flex-col items-center justify-center gap-2">
+            <button
+              id="btn-turn-valve"
+              type="button"
+              class="dandy-btn w-28 h-28 rounded-full bg-gradient-to-b from-amber-300 via-amber-400 to-orange-500 text-[#240e02] border-4 border-amber-100 shadow-[0_6px_0_#78350f,0_12px_20px_rgba(0,0,0,0.75)] flex flex-col items-center justify-center cursor-pointer"
+            >
+              <svg id="valve-wheel-svg" viewBox="0 0 64 64" class="w-12 h-12 transition-transform duration-200" fill="none" stroke="#240e02" stroke-width="4.5">
+                <circle cx="32" cy="32" r="21" />
+                <circle cx="32" cy="32" r="6" fill="#240e02" />
+                <line x1="32" y1="11" x2="32" y2="53" />
+                <line x1="11" y1="32" x2="53" y2="32" />
+              </svg>
+              <span class="font-display font-bold text-xs mt-0.5">Вентиль</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="skillcheck-box" class="rounded-2xl bg-[#181210] border-2 border-zinc-700 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-display font-bold text-sm text-amber-300">Скиллчек</span>
+            <span id="skillcheck-hint" class="text-xs text-zinc-400">Появится во время вращения вентиля</span>
+          </div>
+
+          <div id="skillcheck-track" class="relative w-full h-9 rounded-xl bg-[#09090b] border-2 border-zinc-600 overflow-hidden">
+            <div
+              id="skillcheck-safe-zone"
+              class="hidden absolute top-0 bottom-0 bg-zinc-300/45 border-x-2 border-white/80"
+              style="left: 45%; width: 26%;"
+            ></div>
+            <div
+              id="skillcheck-gold-zone"
+              class="hidden absolute top-0 bottom-0 bg-amber-400/85 border-x-2 border-amber-100"
+              style="left: 55%; width: 7%;"
+            ></div>
+            <div
+              id="skillcheck-needle"
+              class="hidden absolute top-0 bottom-0 w-1.5 bg-red-500 shadow-[0_0_10px_#ef4444]"
+              style="left: 0%;"
+            ></div>
+          </div>
+
+          <button
+            id="btn-hit-skillcheck"
+            type="button"
+            disabled
+            class="dandy-btn w-full py-2.5 px-4 rounded-xl bg-zinc-700 text-zinc-400 font-display font-bold text-base border border-zinc-600 cursor-not-allowed"
+          >
+            Нажать при скиллчеке! (Пробел / Клик)
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between text-xs text-amber-200/75 pt-1">
+          <span>Починено машин всего: <strong id="machines-repaired-count" class="text-white">0</strong></span>
+          <button
+            id="btn-next-machine"
+            type="button"
+            class="hidden dandy-btn px-4 py-2 rounded-xl bg-emerald-500 text-[#072112] font-display font-bold text-sm border border-emerald-200 cursor-pointer"
+          >
+            Следующая машина (+1 Ихор получено!)
+          </button>
+        </div>
+      </div>
+      <div class="w-full flex justify-end">
+        <button id="btn-gift-workshop" type="button" class="dandy-btn rounded-xl border-2 border-sky-200/70 bg-gradient-to-r from-sky-500 via-blue-600 to-indigo-700 px-4 py-3 text-sm font-black text-white shadow-lg shadow-sky-950/40">🎄 🎁 Фабрика подарков</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН ИНВЕНТАРЯ -->
+    <section id="inventory-screen" class="hidden w-full max-w-4xl flex flex-col gap-4 py-2">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#181412]/95 border border-amber-400/30 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-xl bg-zinc-600 text-red-400 font-display font-black text-sm">2</span>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-amber-200">Инвентарь фигур</h2>
+        </div>
+        <div class="flex items-center gap-2">
+        <button id="btn-open-encyclopedia" type="button" class="dandy-btn px-3.5 py-1.5 rounded-xl bg-violet-500 text-white text-xs sm:text-sm font-bold border border-violet-300/50 cursor-pointer">📖 Энциклопедия</button>
+        <button
+          id="btn-inv-back-shop"
+          type="button"
+          class="dandy-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-[#240e02] text-xs sm:text-sm font-bold cursor-pointer"
+        >
+          Назад в магазин
+        </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-6 rounded-3xl border border-amber-400/30 bg-[#181412] p-4 shadow-xl">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm font-semibold text-amber-300">Мультяшки (Светлые)</span>
+            <span class="text-[11px] text-amber-100/60">Нажми на фигуру</span>
+          </div>
+          <div id="inventory-white-list" class="grid grid-cols-3 gap-2.5 mb-5"></div>
+
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm font-semibold text-red-400">Твистеды (Тёмные)</span>
+            <span class="text-[11px] text-amber-100/60">Нажми на фигуру</span>
+          </div>
+          <div id="inventory-black-list" class="grid grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div id="inventory-detail-card" class="lg:col-span-6 rounded-3xl border-2 border-amber-400/40 bg-gradient-to-b from-[#211915] to-[#140f0c] p-5 shadow-2xl">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-4 min-w-0">
+              <div id="inv-detail-icon" class="w-20 h-20 rounded-2xl bg-[#2d1a0e] border-2 border-amber-400/50 flex items-center justify-center shrink-0"></div>
+              <div class="min-w-0">
+                <span id="inv-detail-role" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400/20 text-amber-300 mb-1">
+                  Роль
+                </span>
+                <h3 id="inv-detail-name" class="font-display text-2xl font-bold text-white">
+                  Выбери фигуру
+                </h3>
+                <p id="inv-detail-side" class="text-xs text-amber-200/70"></p>
+              </div>
+            </div>
+            <button id="btn-open-mastery" type="button" title="Мастерство фигуры" aria-label="Открыть мастерство фигуры"
+              class="hidden shrink-0 w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-purple-800 hover:from-violet-400 hover:to-purple-700 border-2 border-violet-200/80 text-white text-xl shadow-[0_4px_0_#3b0764,0_8px_16px_rgba(0,0,0,.4)] dandy-btn items-center justify-center">
+              ★
+            </button>
+          </div>
+
+          <div class="mt-4 space-y-3 text-sm">
+            <div class="rounded-2xl bg-black/35 border border-amber-400/20 p-3.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Как ходит:</div>
+              <p id="inv-detail-moves" class="text-amber-50/90 leading-relaxed"></p>
+            </div>
+
+            <div class="rounded-2xl bg-black/35 border border-amber-400/20 p-3.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Расположение в начале партии:</div>
+              <p id="inv-detail-start" class="text-amber-50/90 leading-relaxed mb-2.5"></p>
+              <div id="inv-mini-board" class="w-44 h-44 mx-auto grid grid-cols-8 grid-rows-8 rounded-lg overflow-hidden border border-amber-400/50"></div>
+            </div>
+
+            <div class="rounded-2xl bg-amber-500/10 border border-amber-400/35 p-3.5">
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Слот в команде:</span>
+                <button
+                  id="btn-inv-hint"
+                  type="button"
+                  class="px-2.5 py-1 rounded-lg bg-amber-400 text-[#240e02] text-xs font-bold cursor-pointer hover:brightness-105"
+                >
+                  Подсказка игры
+                </button>
+              </div>
+              <p id="inv-slot-status" class="text-xs text-amber-100/85"></p>
+              <div id="inv-equip-controls" class="mt-2.5 flex flex-wrap gap-2"></div>
+              <p id="inv-hint-text" class="hidden mt-2 text-xs text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 rounded-xl p-2.5"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ОКНО МАСТЕРСТВА МУЛЬТЯШКИ -->
+    <div id="mastery-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
+      <section class="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-violet-300/60 bg-gradient-to-b from-[#21152f] via-[#171222] to-[#100d18] shadow-2xl">
+        <div class="sticky top-0 z-10 flex items-center justify-between gap-3 px-5 py-4 bg-[#21152f]/95 border-b border-violet-300/25">
+          <div>
+            <div class="text-[10px] uppercase tracking-[.25em] text-violet-300 font-bold">Путь мультяшки</div>
+            <h2 id="mastery-title" class="font-display text-xl sm:text-2xl font-bold text-white">✦ Мастерство</h2>
+          </div>
+          <button id="btn-close-mastery" type="button" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xl font-bold">×</button>
+        </div>
+        <div class="p-5 space-y-4">
+          <div class="flex items-center gap-3 rounded-2xl bg-black/30 border border-violet-300/20 p-3">
+            <div id="mastery-preview" class="w-16 h-16 shrink-0 rounded-xl bg-white/5 flex items-center justify-center"></div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-violet-100">Чёрно-белый мультяшный стиль</div>
+              <p class="text-xs text-violet-200/65">Выполни все испытания, чтобы открыть винтажную модель.</p>
+            </div>
+            <div id="mastery-total" class="text-right shrink-0">
+              <div class="font-display text-xl font-bold text-white">0/0</div>
+              <div class="text-[10px] text-violet-200/60">заданий</div>
+            </div>
+          </div>
+          <div class="h-2.5 rounded-full bg-black/50 border border-violet-300/20 overflow-hidden">
+            <div id="mastery-progress-fill" class="h-full w-0 bg-gradient-to-r from-violet-500 to-fuchsia-300 transition-all duration-300"></div>
+          </div>
+          <div id="mastery-quests" class="space-y-2.5"></div>
+          <div id="mastery-reward-area" class="rounded-2xl border border-violet-300/25 bg-violet-500/10 p-4 text-center">
+            <p id="mastery-reward-text" class="text-sm text-violet-100/85">Выполняй задания в обычных партиях против бота или друга.</p>
+            <button id="btn-claim-mastery" type="button" class="hidden mt-3 w-full py-3 rounded-xl bg-gradient-to-r from-violet-500 to-fuchsia-600 border border-violet-200/70 text-white font-display font-bold shadow-lg">✦ Забрать чёрно-белый скин</button>
+            <button id="btn-toggle-mastery-skin" type="button" class="hidden mt-3 w-full py-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/25 text-white font-display font-bold">Использовать обычную модель</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ЭНЦИКЛОПЕДИЯ ДЕБЮТОВ -->
+    <section id="encyclopedia-screen" class="hidden w-full max-w-5xl flex flex-col gap-4 py-2">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#181412]/95 border border-violet-400/40 rounded-2xl px-4 py-3 shadow-lg">
+        <div><div class="text-xs text-violet-300 font-bold tracking-widest uppercase">Тактический справочник</div><h2 class="font-display text-xl sm:text-2xl font-bold text-amber-200">📖 Энциклопедия дебютов</h2></div>
+        <button id="btn-encyclopedia-back" type="button" class="dandy-btn px-3.5 py-2 rounded-xl bg-amber-400 text-[#240e02] text-sm font-bold">← Назад в инвентарь</button>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="ency-side-toons" class="dandy-btn px-4 py-2 rounded-xl bg-amber-400 text-[#240e02] font-bold text-sm">🌟 Мультяшки</button>
+        <button id="ency-side-twisted" class="dandy-btn px-4 py-2 rounded-xl bg-[#30202a] text-rose-200 border border-rose-400/30 font-bold text-sm">🩸 Твистеды</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
+        <div class="md:col-span-4 rounded-2xl bg-[#181412] border border-violet-400/25 p-3"><h3 class="text-violet-200 font-bold mb-3">Дебюты и гамбитные идеи</h3><div id="ency-entry-list" class="flex flex-col gap-2"></div></div>
+        <article id="ency-detail" class="md:col-span-8 rounded-2xl bg-gradient-to-b from-[#211915] to-[#140f0c] border border-amber-400/30 p-4 sm:p-5 min-h-[360px]"></article>
+      </div>
+      <p class="text-[11px] text-amber-100/50 text-center">Это авторские дебютные идеи, а не гарантированно выигрышные варианты. Следи за ответами соперника и проверяй легальность каждого хода на доске.</p>
+    </section>
+
+    <!-- ЭКРАН ТЕСТА ФИГУР -->
+    <section id="test-screen" class="hidden w-full max-w-4xl flex flex-col items-center gap-3.5 py-2">
+      <div class="w-full flex flex-wrap items-center justify-between gap-2 bg-[#181412]/95 border border-amber-400/30 rounded-2xl px-4 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span class="px-3 py-1 rounded-xl bg-zinc-600 text-red-400 font-display font-black text-sm">1</span>
+          <h2 class="font-display text-base sm:text-xl font-bold text-amber-200">Режим теста фигур</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-test-clear"
+            type="button"
+            class="dandy-btn px-3 py-1.5 rounded-xl bg-[#3b1806] text-amber-200 border border-amber-400/40 text-xs font-semibold cursor-pointer"
+          >
+            Очистить доску
+          </button>
+          <button
+            id="btn-test-back-shop"
+            type="button"
+            class="dandy-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-[#240e02] text-xs sm:text-sm font-bold cursor-pointer"
+          >
+            В магазин
+          </button>
+        </div>
+      </div>
+
+      <div id="test-status-banner" class="w-full px-4 py-2 rounded-xl bg-[#221810] border border-amber-400/25 text-center text-xs sm:text-sm text-amber-200">
+        Выбери фигуру из палитры ниже и поставь её на любую клетку, либо нажми на фигуру на доске, чтобы проверить её ходы!
+      </div>
+
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+        <div class="lg:col-span-7 w-full max-w-[460px] mx-auto p-2.5 rounded-3xl bg-gradient-to-b from-[#2b1407] to-[#120802] border-2 border-amber-400/60 shadow-2xl">
+          <div class="w-full h-2.5 rounded-lg hazard-strip mb-2"></div>
+          <div
+            id="test-chessboard"
+            class="w-full aspect-square grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border-2 border-amber-400/70"
+          ></div>
+          <div class="w-full h-2.5 rounded-lg hazard-strip mt-2"></div>
+        </div>
+
+        <div class="lg:col-span-5 rounded-3xl border border-amber-400/30 bg-[#181412] p-4 shadow-xl space-y-3.5">
+          <div class="flex items-center justify-between">
+            <span class="font-display font-bold text-sm text-amber-300">Инструмент:</span>
+            <button
+              id="btn-test-eraser"
+              type="button"
+              class="px-3 py-1 rounded-xl border border-red-400/50 bg-red-950/50 text-red-200 text-xs font-bold cursor-pointer"
+            >
+              Ластик (удалить)
+            </button>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-amber-300 mb-1.5">Твои фигуры (Мультяшки):</div>
+            <div id="test-palette-white" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+
+          <div>
+            <div class="text-xs font-semibold text-red-400 mb-1.5">Фигуры противника (Твистеды):</div>
+            <div id="test-palette-black" class="grid grid-cols-6 gap-1.5"></div>
+          </div>
+
+          <p class="text-[11px] text-amber-100/65 leading-relaxed">
+            Подсказка: если инструмент не выбран (нажми повторно на активную кнопку палитры), клик по фигуре на тестовой доске покажет все её допустимые ходы и позволит походить ей!
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 2: ИГРОВОЕ ПОЛЕ -->
+    <section id="game-screen" class="hidden w-full flex flex-col items-center gap-3">
+      <div class="w-full max-w-[560px] flex flex-wrap items-center justify-between gap-2 bg-[#181412]/95 border border-amber-400/30 rounded-2xl px-3.5 py-2.5 shadow-lg">
+        <div class="flex items-center gap-2.5">
+          <span id="mode-badge" class="px-3 py-1 rounded-xl bg-amber-400 text-[#240e02] font-display font-bold text-xs sm:text-sm">
+            Режим
+          </span>
+          <span id="turn-indicator" class="font-semibold text-sm sm:text-base text-amber-100">
+            Ход: Мультяшки
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="btn-restart"
+            type="button"
+            class="dandy-btn px-3 py-1.5 rounded-xl bg-[#3b1806] hover:bg-[#4e2109] text-amber-200 border border-amber-400/40 text-xs sm:text-sm font-semibold cursor-pointer"
+          >
+            Заново
+          </button>
+          <button
+            id="btn-back-menu"
+            type="button"
+            class="dandy-btn px-3.5 py-1.5 rounded-xl bg-amber-400 text-[#240e02] text-xs sm:text-sm font-bold cursor-pointer"
+          >
+            В меню
+          </button>
+        </div>
+      </div>
+
+      <div id="training-controls" class="hidden w-full max-w-[560px] rounded-xl border border-sky-400/40 bg-sky-950/60 p-3 text-sm text-sky-100">
+        <div id="training-instruction" class="font-semibold mb-2">Тренировка дебюта</div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-training-exit" type="button" class="dandy-btn rounded-lg bg-amber-400 px-3 py-1.5 text-xs font-bold text-[#240e02]">← К энциклопедии</button>
+          <button id="btn-training-restart" type="button" class="dandy-btn rounded-lg bg-sky-500/25 border border-sky-300/40 px-3 py-1.5 text-xs font-bold text-sky-100">Начать позицию заново</button>
+        </div>
+      </div>
+      <div id="status-banner" class="w-full max-w-[560px] h-[52px] px-4 py-1.5 rounded-xl bg-[#221810] border border-amber-400/25 text-center text-xs sm:text-sm text-amber-200 flex items-center justify-center overflow-hidden">
+        Выбери фигуру, чтобы сделать ход.
+      </div>
+
+      <div class="w-full max-w-[560px] p-2.5 sm:p-3.5 rounded-3xl bg-gradient-to-b from-[#2b1407] via-[#1c0d04] to-[#120802] border-2 border-amber-400/60 shadow-[0_20px_50px_rgba(0,0,0,0.85)]">
+        <div class="w-full h-3 rounded-lg hazard-strip mb-2"></div>
+
+        <div class="grid grid-cols-8 text-center text-[11px] sm:text-xs font-bold text-amber-300/80 mb-1 px-0.5">
+          <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+        </div>
+
+        <div class="flex items-stretch gap-1">
+          <div class="flex flex-col justify-around text-[11px] sm:text-xs font-bold text-amber-300/80 pr-0.5 select-none">
+            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
+
+          <div class="relative flex-1 aspect-square">
+            <div
+              id="chessboard"
+              class="w-full h-full grid grid-cols-8 grid-rows-8 rounded-xl overflow-hidden border-2 border-amber-400/70 shadow-inner"
+              role="grid"
+              aria-label="Шахматная доска"
+            ></div>
+            <div id="board-fx-layer" aria-hidden="true"></div>
+          </div>
+
+          <div class="flex flex-col justify-around text-[11px] sm:text-xs font-bold text-amber-300/80 pl-0.5 select-none">
+            <span>8</span><span>7</span><span>6</span><span>5</span><span>4</span><span>3</span><span>2</span><span>1</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-8 text-center text-[11px] sm:text-xs font-bold text-amber-300/80 mt-1 px-0.5">
+          <span>a</span><span>b</span><span>c</span><span>d</span><span>e</span><span>f</span><span>g</span><span>h</span>
+        </div>
+
+        <div class="w-full h-3 rounded-lg hazard-strip mt-2"></div>
+      </div>
+
+      <div class="w-full max-w-[560px] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="rounded-2xl bg-[#181412] border border-amber-400/25 p-2.5">
+          <div class="text-amber-300/80 font-semibold mb-1">Взято мультяшками:</div>
+          <div id="captured-by-white" class="flex flex-wrap gap-1 min-h-[28px] items-center text-amber-100/50">
+            Пока пусто
+          </div>
+        </div>
+        <div class="rounded-2xl bg-[#181412] border border-amber-400/25 p-2.5">
+          <div class="text-amber-300/80 font-semibold mb-1">Взято твистедами:</div>
+          <div id="captured-by-black" class="flex flex-wrap gap-1 min-h-[28px] items-center text-amber-100/50">
+            Пока пусто
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- МОДАЛЬНОЕ ОКНО ЕЖЕДНЕВНЫХ НАГРАД -->
+  <div id="daily-modal" class="fixed inset-0 z-40 hidden bg-black/80 items-center justify-center p-4">
+    <div class="bg-[#1b1410] border-2 border-amber-400 rounded-3xl p-5 max-w-md w-full text-center shadow-2xl space-y-4">
+      <div>
+        <h2 class="font-display text-2xl font-bold text-amber-300">Ежедневные награды</h2>
+        <p class="text-xs text-amber-100/75 mt-1">
+          День 1: +3 • День 2: +5 • День 3: +6 • Далее: +5 Ихора. Сбрасывается каждую неделю или при пропуске дня!
+        </p>
+      </div>
+
+      <div id="daily-days-grid" class="grid grid-cols-4 gap-2 text-xs"></div>
+
+      <p id="daily-status-text" class="text-xs font-semibold text-emerald-300"></p>
+
+      <div class="flex gap-2.5">
+        <button
+          id="btn-claim-daily"
+          type="button"
+          class="dandy-btn flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-orange-500 text-[#240e02] font-display font-bold text-sm border border-amber-100 cursor-pointer"
+        >
+          Забрать награду
+        </button>
+        <button
+          id="btn-close-daily"
+          type="button"
+          class="dandy-btn py-2.5 px-4 rounded-xl bg-[#3b1806] text-amber-200 border border-amber-400/40 font-display font-bold text-sm cursor-pointer"
+        >
+          Закрыть
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ПОБЕДЫ / ПОРАЖЕНИЯ ПОСЛЕ МАТА -->
+  <div id="match-result-modal" class="fixed inset-0 z-40 hidden bg-black/85 items-center justify-center p-4">
+    <div id="match-result-card" class="rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-[#231812] to-[#120c09] p-6 max-w-sm w-full text-center shadow-2xl space-y-4">
+      <div id="match-result-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-display font-bold uppercase tracking-wider bg-amber-400 text-[#240e02]">
+        Результат партии
+      </div>
+      <h2 id="match-result-title" class="font-display text-3xl font-bold text-white">
+        Победа!
+      </h2>
+      <p id="match-result-subtitle" class="text-sm text-amber-100/85 leading-relaxed"></p>
+      <div id="match-ichor-reward-box" class="hidden rounded-2xl bg-black/45 border border-amber-400/35 p-3 text-sm font-bold text-amber-300"></div>
+      <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+        <button
+          id="btn-result-rematch"
+          type="button"
+          class="dandy-btn flex-1 py-2.5 px-4 rounded-xl bg-amber-400 text-[#240e02] font-display font-bold text-sm cursor-pointer"
+        >
+          Сыграть ещё
+        </button>
+        <button
+          id="btn-result-menu"
+          type="button"
+          class="dandy-btn flex-1 py-2.5 px-4 rounded-xl bg-[#3b1806] hover:bg-[#4e2109] text-amber-200 border border-amber-400/40 font-display font-bold text-sm cursor-pointer"
+        >
+          В меню
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- АНИМАЦИЯ ДВЕРИ ЛИФТА -->
+  <div
+    id="elevator-overlay"
+    class="pointer-events-none fixed inset-0 z-50 hidden overflow-hidden"
+    aria-hidden="true"
+  >
+    <div id="elevator-door" class="w-full h-full flex flex-col elevator-door-panel -translate-y-full">
+      <div class="w-full h-4 bg-[#090a0d] border-b border-amber-400/25 shrink-0"></div>
+      <div class="flex-1 w-full relative flex items-center justify-center px-6">
+        <div class="text-center opacity-70">
+          <div class="font-display text-2xl sm:text-4xl font-bold tracking-widest text-amber-200/80 uppercase">
+            Dandy World
+          </div>
+          <div class="mt-1 text-xs sm:text-sm tracking-[0.25em] text-amber-300/60 uppercase">
+            Лифт прибывает...
+          </div>
+        </div>
+      </div>
+      <div class="w-full h-14 sm:h-16 hazard-strip border-t-2 border-amber-200/30 shrink-0"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно выбора сложности бота -->
+  <div id="difficulty-modal" class="fixed inset-0 z-40 hidden bg-black/80 items-center justify-center p-4">
+    <div class="bg-[#1b1410] border-2 border-amber-400 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+      <h2 class="font-display text-xl font-bold text-amber-300 mb-1">Выбор сложности</h2>
+      <p class="text-xs text-amber-100/75 mb-4">Награда за победу над ботом: Лёгкий +2, Средний +5, Тяжёлый +10 Ихора (+ серия побед)</p>
+      <div class="mb-3 text-left rounded-xl bg-black/30 p-3 border border-amber-400/20">
+        <label class="flex items-center gap-2 text-xs text-amber-100 mb-2"><input id="bot-use-paid-figures" type="checkbox" checked class="accent-amber-400"> Бот использует платные фигуры (если доступны)</label>
+        <div class="text-xs text-amber-200/80 mb-1">За кого играть?</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-player-faction="toons" class="faction-choice rounded-lg border border-amber-300 bg-amber-400/20 py-2 text-xs font-bold text-amber-100">Мультяшки</button>
+          <button type="button" data-player-faction="twisteds" class="faction-choice rounded-lg border border-rose-300/40 bg-rose-500/10 py-2 text-xs font-bold text-rose-100">Твистеды</button>
+        </div>
+      </div>
+      <div class="mb-3 text-left rounded-xl bg-black/30 p-3 border border-violet-400/25">
+        <label for="bot-special-mode" class="block text-xs text-violet-200 font-bold mb-1.5">Особый режим</label>
+        <select id="bot-special-mode" class="w-full rounded-lg bg-[#21152f] border border-violet-300/40 text-violet-100 text-xs p-2">
+          <option value="normal">Обычная партия</option>
+          <option value="realistic">Realistic Dandy's World</option>
+          <option value="100floor">100 этаж edition</option>
+          <option value="ice-rink">❄ Каток</option>
+        </select>
+        <p id="bot-special-mode-desc" class="text-[10px] leading-relaxed text-violet-200/65 mt-2">Обычная партия без случайных событий.</p>
+      </div>
+      <div class="flex flex-col gap-2.5">
+        <button
+          type="button"
+          data-diff="easy"
+          class="diff-btn dandy-btn w-full py-2.5 px-4 rounded-xl bg-emerald-500/25 hover:bg-emerald-500/35 border-2 border-emerald-400 text-emerald-200 font-display font-bold text-base cursor-pointer"
+        >
+          Лёгкий (+2 Ихора)
+        </button>
+        <button
+          type="button"
+          data-diff="medium"
+          class="diff-btn dandy-btn w-full py-2.5 px-4 rounded-xl bg-amber-400/25 hover:bg-amber-400/35 border-2 border-amber-400 text-amber-200 font-display font-bold text-base cursor-pointer"
+        >
+          Средний (+5 Ихора)
+        </button>
+        <button
+          type="button"
+          data-diff="hard"
+          class="diff-btn dandy-btn w-full py-2.5 px-4 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 border-2 border-rose-400 text-rose-200 font-display font-bold text-base cursor-pointer"
+        >
+          Тяжёлый (+10 Ихора)
+        </button>
+        <button
+          type="button"
+          data-diff="nightmare"
+          class="diff-btn dandy-btn w-full py-2.5 px-4 rounded-xl bg-black hover:bg-zinc-900 border-2 border-zinc-700 text-white font-display font-bold text-base cursor-pointer shadow-[0_0_16px_rgba(0,0,0,0.65)]"
+        >
+          Кошмар
+        </button>
+      </div>
+      <button
+        id="btn-cancel-difficulty"
+        type="button"
+        class="mt-3.5 text-xs text-amber-200/70 hover:text-amber-100 underline cursor-pointer"
+      >
+        Отмена
+      </button>
+    </div>
+  </div>
+
+  <!-- Ремонт машины во время особых режимов -->
+  <div id="match-repair-modal" class="hidden fixed inset-0 z-[90] bg-black/90 backdrop-blur-sm items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border-2 border-amber-300/70 bg-gradient-to-b from-[#2b1b10] to-[#100b08] p-5 text-center shadow-2xl space-y-4">
+      <div class="text-3xl">⚙️</div>
+      <h2 class="font-display text-2xl font-bold text-amber-300">Почини машину!</h2>
+      <p class="text-xs text-amber-100/80">После десяти ходов генератор отключается. Поймай золотой импульс, чтобы запустить его снова.</p>
+      <div class="relative h-8 rounded-xl bg-zinc-900 border border-amber-200/30 overflow-hidden">
+        <div id="match-repair-safe" class="absolute top-0 bottom-0 bg-emerald-500/45"></div>
+        <div id="match-repair-gold" class="absolute top-0 bottom-0 bg-amber-300/80"></div>
+        <div id="match-repair-needle" class="absolute top-0 bottom-0 w-1 bg-white shadow-[0_0_8px_white]"></div>
+      </div>
+      <div id="match-repair-progress" class="text-sm font-bold text-amber-100">Успешные импульсы: 0/3</div>
+      <p id="match-repair-hint" class="text-xs text-amber-200/70">Нажми кнопку, когда индикатор попадёт в золотую или зелёную зону.</p>
+      <button id="btn-match-repair-hit" type="button" class="w-full rounded-xl bg-amber-400 py-3 font-display font-bold text-[#240e02]">Поймать импульс</button>
+    </div>
+  </div>
+
+  <!-- Поздравление за прохождение 100 этаж edition -->
+  <div id="floor-clear-modal" class="hidden fixed inset-0 z-[95] bg-black/90 items-center justify-center p-4">
+    <div class="w-full max-w-sm rounded-3xl border-2 border-amber-300 bg-[#21152f] p-6 text-center shadow-2xl space-y-3">
+      <div class="text-4xl">🏆</div><h2 class="font-display text-2xl font-black text-amber-300">100 этажей пройдены!</h2>
+      <p class="text-sm text-violet-100">Ты победил в самом безумном испытании. Награда: <b class="text-amber-300">150 Ихора</b>!</p>
+      <button id="btn-floor-clear-ok" type="button" class="w-full rounded-xl bg-amber-400 py-2.5 font-bold text-[#240e02]">Ура!</button>
+    </div>
+  </div>
+
+  <!-- Модальное окно Гиги: «вытащить фигуру?» -->
+  <div id="gigi-modal" class="fixed inset-0 z-40 hidden bg-black/80 items-center justify-center p-4">
+    <div class="bg-[#1b1410] border-2 border-amber-400 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+      <h2 class="font-display text-xl font-bold text-amber-300 mb-1.5">Гиги</h2>
+      <p id="gigi-modal-desc" class="text-xs text-amber-100/85 mb-4">
+        Гиги съела три чужие фигуры! Вытащить фигуру?
+      </p>
+      <div class="flex gap-2.5 justify-center">
+        <button
+          id="btn-gigi-yes"
+          type="button"
+          class="dandy-btn flex-1 py-2.5 px-4 rounded-xl bg-amber-400 text-[#240e02] font-display font-bold text-sm cursor-pointer"
+        >
+          Да
+        </button>
+        <button
+          id="btn-gigi-no"
+          type="button"
+          class="dandy-btn flex-1 py-2.5 px-4 rounded-xl bg-[#3b1806] hover:bg-[#4e2109] text-amber-200 border border-amber-400/40 font-display font-bold text-sm cursor-pointer"
+        >
+          Нет
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно превращения пешки -->
+  <div id="promotion-modal" class="fixed inset-0 z-40 hidden bg-black/75 items-center justify-center p-4">
+    <div class="bg-[#1b1410] border-2 border-amber-400 rounded-2xl p-5 max-w-xs w-full text-center shadow-2xl">
+      <h2 id="promotion-modal-title" class="font-display text-xl font-bold text-amber-300 mb-3">Превращение пешки</h2>
+      <div id="promotion-choices" class="grid grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Модальное окно возрождения фигуры Спраутом -->
+  <div id="revive-modal" class="fixed inset-0 z-40 hidden bg-black/80 items-center justify-center p-4">
+    <div class="bg-[#1b1410] border-2 border-rose-400 rounded-2xl p-5 max-w-sm w-full text-center shadow-2xl">
+      <h2 class="font-display text-xl font-bold text-rose-300 mb-1">Способность Спраута!</h2>
+      <p class="text-xs text-amber-100/80 mb-3">
+        Спраута съели, но он успевает возродить одного съеденного союзника на пустую клетку своей стороны!
+      </p>
+      <div id="revive-choices" class="grid grid-cols-4 gap-2"></div>
+    </div>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
